@@ -10,6 +10,7 @@ class MedicalCase extends Model
         'case_number',
         'title',
         'description',
+        'diagnosis',
         'treatment_type',
         'case_category_id',
         'patient_id',
@@ -24,7 +25,6 @@ class MedicalCase extends Model
         'rejection_reason',
         'deadline',
         'published_at',
-        'created_at',
-        'updated_at',
+        
     ];
 }

@@ -8,7 +8,6 @@ class CaseReview extends Model
 {
     //
     protected $fillable = [
-        'case_id',
         'medical_case_id',
         'user_id',
         'review_type',
@@ -21,6 +20,8 @@ class CaseReview extends Model
     ];
 
     protected $casts = [
+       'severity_score' => 'integer',
+        'urgency_score'  => 'integer',
         'cost_verified' => 'boolean',
         'reviewed_at' => 'datetime',
     ];

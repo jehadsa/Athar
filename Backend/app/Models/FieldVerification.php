@@ -20,6 +20,9 @@ class FieldVerification extends Model
 
     protected $casts = [
         'verified_at' => 'datetime',
+        'social_score' => 'integer',
+        'financial_status_score' => 'integer',
+
     ];
 
 }

@@ -12,8 +12,8 @@ return new class extends Migration
     public function up(): void
     {Schema::create('partner_user', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('partner_id')->constrained('partners');
-            $table->foreignId('user_id')->constrained('users');
+            $table->foreignId('partner_id')->constrained('partners')->onDelete('cascade');
+            $table->foreignId('user_id')->constrained('users')->onDelete('cascade');
             $table->string('position', 100);
             $table->unique(['partner_id', 'user_id']);
         });
@@ -24,6 +24,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('partner_users');
+        Schema::dropIfExists('partner_user');
     }
 };

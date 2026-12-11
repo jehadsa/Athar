@@ -14,8 +14,7 @@ class CaseDocument extends Model
         'original_name',
         'mime_type',
         'is_confidential',
-        'created_at',
-        'updated_at'
+        
      ];
 
      protected $casts = [

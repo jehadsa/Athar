@@ -19,7 +19,8 @@ return new class extends Migration
             $table->integer('financial_status_score');
             $table->string('decision', 20);
             $table->text('notes')->nullable();
-            $table->timestamp('verified_at');
+            $table->timestamp('verified_at')->useCurrent();
+
         });
     }
 

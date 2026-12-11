@@ -13,15 +13,21 @@ return new class extends Migration
     {
         Schema::create('medical_cases', function (Blueprint $table) {
             $table->id();
+            $table->string('case_number', 30)->unique();
             $table->string('title');
             $table->text('description')->nullable();
-            $table->foreignId('case_category_id')->constrained('case_categories')->onDelete('cascade');
-            $table->foreignId('user_id')->constrained('users')->onDelete('cascade');
-            $table->string('status');
+            $table->string('diagnosis')->nullable();
+            $table->string('treatment_type', 30)->nullable();
+            $table->foreignId('case_category_id')->constrained('case_categories')->restrictOnDelete();
+            $table->foreignId('patient_id')->constrained('patients')->restrictOnDelete();
+            $table->foreignId('user_id')->constrained('users')->restrictOnDelete();
+            $table->string('source_type', 20);
+            $table->foreignId('charity_id')->nullable()->constrained('charities')->restrictOnDelete();
+            $table->foreignId('partner_id')->nullable()->constrained('partners')->restrictOnDelete();
             $table->decimal('required_amount', 10, 2);
             $table->decimal('collected_amount', 10, 2)->default(0);
-            $table->string('verification_status');
-            $table->string('funding_status');
+            $table->string('verification_status', 20)->default('pending');
+            $table->string('funding_status', 50)->default('pending');
             $table->text('rejection_reason')->nullable();
             $table->date('deadline')->nullable();
             $table->timestamp('published_at')->nullable();
