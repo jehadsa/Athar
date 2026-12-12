@@ -16,4 +16,5 @@ class CharityUser extends Model
         'user_id',
         'position',
     ];
+
 }
