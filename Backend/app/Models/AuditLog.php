@@ -3,12 +3,11 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class AuditLog extends Model
 {
-
-  public $timestamps = false;
-
+    public $timestamps = false;
     protected $fillable = [
         'user_id',
         'action',
@@ -17,7 +16,7 @@ class AuditLog extends Model
         'old_values',
         'new_values',
         'ip_address',
-        'created_at',
+
     ];
     protected function casts(): array
     {
@@ -27,4 +26,9 @@ class AuditLog extends Model
             'created_at' => 'datetime',
         ];
     }
+    public function user():BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
+
 }

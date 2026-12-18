@@ -14,11 +14,15 @@ class CaseDocument extends Model
         'original_name',
         'mime_type',
         'is_confidential',
-        
      ];
 
      protected $casts = [
         'is_confidential' => 'boolean',
     ];
+    public function medicalCase(): BelongsTo
+    {
+        return $this->belongsTo(MedicalCase::class);
+    }
+
 
 }

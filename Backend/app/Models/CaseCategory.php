@@ -3,12 +3,19 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class CaseCategory extends Model
 {
     protected $fillable = [
         'name',
-        'description',
+        'description'
     ];
+    public function medicalCases():HasMany
+    {
+        return $this->hasMany(MedicalCase::class);
+    }
+
+
 }
 

@@ -1,0 +1,101 @@
+<?php
+
+namespace App\Http\Controllers\Api;
+
+use App\Http\Controllers\Controller;
+use App\Models\Donation;
+use App\Models\Donor;
+use App\Models\FinancialLedger;
+use App\Models\MedicalCase;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+
+class DonationController extends Controller
+{
+    public function index(Request $request): JsonResponse
+    {
+       $query = Donation::query()->latest('id');
+
+        if ($request->filled('donor_id')) {
+            $query->where('donor_id', $request->integer('donor_id'));
+        }
+
+        if ($request->filled('medical_case_id')) {
+            $query->where('medical_case_id', $request->integer('medical_case_id'));
+        }
+
+        return response()->json($query->paginate(15));
+    }
+
+    public function store(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'donor_id'              => ['required', 'integer', 'exists:donors,id'],
+            'medical_case_id'       => ['required', 'integer', 'exists:medical_cases,id'],
+            'amount'                => ['required', 'numeric', 'min:1', 'max:9999999999999.99'],
+            'currency'              => ['sometimes', 'string', 'size:3'],
+            'payment_method'        => ['required', 'string', 'max:50'],
+            'transaction_reference' => ['required', 'string', 'max:100', 'unique:donations,transaction_reference'],
+            'is_anonymous'          => ['sometimes', 'boolean'],
+        ]);
+
+        $case = MedicalCase::findOrFail($data['medical_case_id']);
+
+        if ($case->published_at === null) {
+            return response()->json(['message' => 'This case is not published yet.'], 422);
+        }
+
+        $donor = Donor::findOrFail($data['donor_id']);
+
+        $data['currency']     = strtoupper($data['currency'] ?? 'USD');
+        $data['is_anonymous'] = $data['is_anonymous'] ?? $donor->is_anonymous_default;
+        $data['status']       = 'pending';
+
+        return response()->json(Donation::create($data), 201);
+    }
+
+    public function show(Donation $donation): JsonResponse
+    {
+        return response()->json($donation);
+    }
+
+    public function complete(Donation $donation): JsonResponse
+    {
+        return DB::transaction(function () use ($donation) {
+            $donation = Donation::whereKey($donation->id)->lockForUpdate()->first();
+
+            if ($donation->status !== 'pending') {
+                return response()->json(['message' => 'Only pending donations can be completed.'], 409);
+            }
+
+            $case = MedicalCase::whereKey($donation->medical_case_id)->lockForUpdate()->first();
+
+            $newTotal = round((float) $case->collected_amount + (float) $donation->amount, 2);
+
+            if ($newTotal > (float) $case->required_amount) {
+                return response()->json(['message' => 'Donation exceeds the remaining amount of this case.'], 422);
+            }
+
+            FinancialLedger::create([
+                'medical_case_id' => $case->id,
+                'entry_type'      => 'donation',
+                'amount'          => $donation->amount,
+                'balance_after'   => $newTotal,
+                'description'     => 'Donation ' . $donation->transaction_reference,
+            ]);
+
+            $case->update([
+                'collected_amount' => $newTotal,
+                'funding_status'   => $newTotal >= (float) $case->required_amount ? 'funded' : 'in_progress',
+            ]);
+
+            $donation->update([
+                'status'      => 'completed',
+                'donated_at'  => now(),
+            ]);
+
+            return response()->json($donation);
+        });
+    }
+}
