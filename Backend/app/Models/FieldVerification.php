@@ -10,9 +10,10 @@ class FieldVerification extends Model
     protected $fillable = [
         'medical_case_id',
         'charity_id',
-        'social_score',
-        'financial_status_score',
-        'decision',
+        'medical_facility_id',
+        'verification_type',
+        'medical_approved',
+        'financial_approved',
         'notes'
     ];
 
@@ -20,6 +21,7 @@ class FieldVerification extends Model
     protected $casts = [
         'verified_at' => 'datetime',
     ];
+
     public function medicalCase(): BelongsTo
     {
         return $this->belongsTo(MedicalCase::class);
@@ -27,6 +29,10 @@ class FieldVerification extends Model
     public function charity(): BelongsTo
     {
         return $this->belongsTo(Charity::class);
+    }
+    public function medicalFacility(): BelongsTo
+    {
+        return $this->belongsTo(MedicalFacility::class);
     }
 
 }

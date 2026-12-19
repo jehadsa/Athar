@@ -17,6 +17,9 @@ class CaseCategory extends Model
         return $this->hasMany(MedicalCase::class);
     }
 
-
+    public function donors():HasMany
+    {
+        return $this->hasMany(Donor::class);
+    }
 }
 

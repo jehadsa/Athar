@@ -7,7 +7,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Expert extends Model
 {
-    public $timestamps = false;
     protected $fillable = [
         'user_id',
         'expert_type',

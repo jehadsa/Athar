@@ -17,10 +17,9 @@ class MedicalCase extends Model
         'treatment_type',
         'case_category_id',
         'patient_id',
-        'user_id',
         'source_type',
         'charity_id',
-        'partner_id',
+        'medical_facility_id',
         'required_amount',
         'collected_amount',
         'verification_status',
@@ -38,10 +37,7 @@ class MedicalCase extends Model
             'published_at' => 'datetime',
         ];
     }
-    public function user():BelongsTo
-    {
-        return $this->belongsTo(User::class);
-    }
+    
     public function caseCategory():BelongsTo
     {
         return $this->belongsTo(CaseCategory::class);
@@ -54,10 +50,7 @@ class MedicalCase extends Model
     {
         return $this->hasOne(CasePriorityScore::class);
     }
-    public function caseReviews():HasMany
-    {
-        return $this->hasMany(CaseReview::class);
-    }
+
     public function caseUpdates():HasMany
     {
         return $this->hasMany(CaseUpdate::class);
@@ -70,12 +63,7 @@ class MedicalCase extends Model
    {
     return $this->hasMany(Donation::class);
    }
-   public function donors():BelongsToMany
-   {
-    return $this->belongsToMany(Donor::class, 'donor_interactions')
-        ->using(DonorInteraction::class)
-        ->withPivot(['id', 'interaction_type', 'created_at']);
-   }
+
    public function fieldVerification():HasOne
    {
     return $this->hasOne(FieldVerification::class);
@@ -89,9 +77,9 @@ class MedicalCase extends Model
     return $this->hasMany(Notification::class);
    }
 
-   public function partner():BelongsTo
+   public function medicalFacility():BelongsTo
    {
-    return $this->belongsTo(Partner::class);
+    return $this->belongsTo(MedicalFacility::class);
    }
     public function patient():BelongsTo
     {

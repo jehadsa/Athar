@@ -35,8 +35,5 @@ class Donation extends Model
     {
         return $this->belongsTo(MedicalCase::class);
     }
-    public function financial_ledger():HasOne
-    {
-        return $this->hasOne(FinancialLedger::class);
-    }
+   
 }

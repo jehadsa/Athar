@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-class Partner extends Model
+class MedicalFacility extends Model
 {
     //
     protected $fillable = [
@@ -32,10 +32,12 @@ class Partner extends Model
     {
         return $this->hasMany(MedicalCase::class);
     }
-    public function users():BelongsToMany
+
+
+    public function users()
     {
-        return $this->belongsToMany(User::class, 'partner_user', 'partner_id', 'user_id')
-            ->using(PartnerUser::class)
-            ->withPivot(['id', 'position']);
+        return $this->belongsToMany(User::class, 'medical_facility_user', 'medical_facility_id', 'user_id')
+            ->using(MedicalFacilityUser::class)
+            ->withPivot('position');
     }
 }

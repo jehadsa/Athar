@@ -4,15 +4,15 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 
-class PartnerUser extends Model
+class MedicalFacilityUser extends Model
 {
     //
-    protected $table = 'partner_user';
+    protected $table = 'medical_facility_user';
 
     public $timestamps = false;
 
     protected $fillable = [
-        'partner_id',
+        'medical_facility_id',
         'user_id',
         'position',
     ];

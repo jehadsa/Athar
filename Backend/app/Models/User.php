@@ -79,30 +79,30 @@ class User extends Authenticatable
     {
         return $this->hasMany(CaseUpdate::class);
     }
-   public function caseReviews():HasMany
-    {
-        return $this->hasMany(CaseReview::class);
-    }
+
     public function donor():HasOne
     {
         return $this->hasOne(Donor::class);
+    }
+
+    public function notifications():HasMany
+    {
+        return $this->hasMany(Notification::class);
+    }
+
+
+    public function patient():HasOne
+    {
+        return $this->hasOne(Patient::class);
     }
     public function expert():HasOne
     {
         return $this->hasOne(Expert::class);
     }
-    public function notifications():HasMany
+    public function medicalFacilities(): BelongsToMany
     {
-        return $this->hasMany(Notification::class);
-    }
-    public function partners():BelongsToMany
-    {
-        return $this->belongsToMany(Partner::class, 'partner_user', 'user_id', 'partner_id')
-            ->using(PartnerUser::class)
-            ->withPivot(['id', 'position']);
-    }
-    public function patient():HasOne
-    {
-        return $this->hasOne(Patient::class);
+        return $this->belongsToMany(MedicalFacility::class, 'medical_facility_user', 'user_id', 'medical_facility_id')
+            ->using(MedicalFacilityUser::class)
+            ->withPivot('position');
     }
  }

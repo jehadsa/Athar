@@ -10,7 +10,6 @@ class FinancialLedger extends Model
     public $timestamps = false;
     protected $fillable = [
         'medical_case_id',
-        'donation_id',
         'entry_type',
         'amount',
         'balance_after',
@@ -24,10 +23,7 @@ class FinancialLedger extends Model
             'created_at' => 'datetime',
         ];
     }
-    public function donation():BelongsTo
-    {
-        return $this->belongsTo(Donation::class);
-    }
+   
     public function medical_case():BelongsTo
     {
         return $this->belongsTo(MedicalCase::class);

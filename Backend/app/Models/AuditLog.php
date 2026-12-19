@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class AuditLog extends Model
 {
-    public $timestamps = false;
+
     protected $fillable = [
         'user_id',
         'action',
@@ -23,7 +23,6 @@ class AuditLog extends Model
         return [
             'old_values' => 'array',
             'new_values' => 'array',
-            'created_at' => 'datetime',
         ];
     }
     public function user():BelongsTo
