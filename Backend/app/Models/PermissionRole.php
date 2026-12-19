@@ -1,16 +1,11 @@
 <?php
 
 namespace App\Models;
-use Illuminate\Database\Eloquent\Relations\Pivot;
 
-//use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Model;
 
-class PermissionRole extends Pivot
+class PermissionRole extends Model
 {
-    protected $table = 'permission_role';
-    public $incrementing = false;
-    public $timestamps = false;
-
     protected $fillable = [
         'role_id',
         'permission_id',

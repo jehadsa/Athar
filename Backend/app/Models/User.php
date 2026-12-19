@@ -3,7 +3,6 @@
 namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
-use Laravel\Sanctum\HasApiTokens;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -16,7 +15,7 @@ use Override;
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
-    use HasApiTokens,HasFactory, Notifiable ;
+    use HasFactory, Notifiable;
 
     /**
      * The attributes that are mass assignable.
@@ -80,19 +79,11 @@ class User extends Authenticatable
     {
         return $this->hasMany(CaseUpdate::class);
     }
-<<<<<<< HEAD
 
-=======
-   public function caseReviews():HasMany
-    {
-        return $this->hasMany(CaseReview::class);
-    }
->>>>>>> origin/enas
     public function donor():HasOne
     {
         return $this->hasOne(Donor::class);
     }
-<<<<<<< HEAD
 
     public function notifications():HasMany
     {
@@ -104,32 +95,14 @@ class User extends Authenticatable
     {
         return $this->hasOne(Patient::class);
     }
-=======
->>>>>>> origin/enas
     public function expert():HasOne
     {
         return $this->hasOne(Expert::class);
     }
-<<<<<<< HEAD
     public function medicalFacilities(): BelongsToMany
     {
         return $this->belongsToMany(MedicalFacility::class, 'medical_facility_user', 'user_id', 'medical_facility_id')
             ->using(MedicalFacilityUser::class)
             ->withPivot('position');
-=======
-    public function notifications():HasMany
-    {
-        return $this->hasMany(Notification::class);
-    }
-    public function partners():BelongsToMany
-    {
-        return $this->belongsToMany(Partner::class, 'partner_user', 'user_id', 'partner_id')
-            ->using(PartnerUser::class)
-            ->withPivot(['id', 'position']);
-    }
-    public function patient():HasOne
-    {
-        return $this->hasOne(Patient::class);
->>>>>>> origin/enas
     }
  }

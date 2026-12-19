@@ -13,11 +13,7 @@ class CaseDocument extends Model
         'file_path',
         'original_name',
         'mime_type',
-<<<<<<< HEAD
         'is_confidential'
-=======
-        'is_confidential',
->>>>>>> origin/enas
      ];
 
      protected $casts = [

@@ -17,18 +17,13 @@ class Donation extends Model
         'payment_method',
         'transaction_reference',
         'status',
-<<<<<<< HEAD
         'isanonymous'
-=======
-        'is_anonymous',
-        'donated_at',
->>>>>>> origin/enas
     ];
     protected function casts(): array
     {
         return [
             'amount' => 'decimal:2',
-            'is_anonymous' => 'boolean',
+            'isanonymous' => 'boolean',
             'donated_at' => 'datetime',
         ];
     }
@@ -40,12 +35,5 @@ class Donation extends Model
     {
         return $this->belongsTo(MedicalCase::class);
     }
-<<<<<<< HEAD
    
-=======
-    public function financial_ledger():HasOne
-    {
-        return $this->hasOne(FinancialLedger::class);
-    }
->>>>>>> origin/enas
 }
