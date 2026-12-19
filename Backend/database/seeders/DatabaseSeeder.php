@@ -18,7 +18,7 @@ class DatabaseSeeder extends Seeder
             RolePermissionSeeder::class,
             CaseCategorySeeder::class,
             UserSeeder::class,
-            CharityPartnerSeeder::class,
+          
         ]);
     }
 }

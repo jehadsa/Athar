@@ -9,8 +9,6 @@ class FieldVerification extends Model
     public $timestamps = false;
     protected $fillable = [
         'medical_case_id',
-        'charity_id',
-        'medical_facility_id',
         'verification_type',
         'medical_approved',
         'financial_approved',
@@ -26,14 +24,7 @@ class FieldVerification extends Model
     {
         return $this->belongsTo(MedicalCase::class);
     }
-    public function charity(): BelongsTo
-    {
-        return $this->belongsTo(Charity::class);
-    }
-    public function medicalFacility(): BelongsTo
-    {
-        return $this->belongsTo(MedicalFacility::class);
-    }
+    
 
 }
 

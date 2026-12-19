@@ -14,6 +14,7 @@ class MedicalCase extends Model
         'case_number',
         'title',
         'description',
+        'diagnosis',
         'treatment_type',
         'case_category_id',
         'patient_id',
@@ -37,7 +38,7 @@ class MedicalCase extends Model
             'published_at' => 'datetime',
         ];
     }
-    
+
     public function caseCategory():BelongsTo
     {
         return $this->belongsTo(CaseCategory::class);

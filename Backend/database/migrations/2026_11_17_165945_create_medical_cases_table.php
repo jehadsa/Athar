@@ -16,11 +16,13 @@ return new class extends Migration
             $table->string('case_number', 30)->unique();
             $table->string('title');
             $table->text('description')->nullable();
+            $table->string('diagnosis');
+            $table->string('treatment_type');
             $table->foreignId('case_category_id')->constrained('case_categories')->onDelete('cascade');
             $table->foreignId('medical_facility_id')->constrained('medical_facilities')->onDelete('cascade');
             $table->foreignId('patient_id')->constrained('patients')->onDelete('cascade');
             $table->foreignId('charity_id')->nullable()->constrained('charities')->onDelete('set null');
-
+            $table->string('source_type');
 
             $table->decimal('required_amount', 10, 2);
             $table->decimal('collected_amount', 10, 2)->default(0);

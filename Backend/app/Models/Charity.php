@@ -33,9 +33,6 @@ class Charity extends Model
     {
         return $this->hasMany(MedicalCase::class);
     }
-    public function fieldVerifications():HasMany
-    {
-        return $this->hasMany(FieldVerification::class);
-    }
+   
 
 }

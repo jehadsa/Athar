@@ -14,7 +14,6 @@ return new class extends Migration
        Schema::create('field_verifications', function (Blueprint $table) {
             $table->id();
             $table->foreignId('medical_case_id')->constrained('medical_cases');
-         
             $table->string('verification_type', 20);
             $table->boolean('medical_approved')->default(false);
             $table->integer('financial_approved')->default(0);
