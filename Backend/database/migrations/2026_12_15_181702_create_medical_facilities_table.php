@@ -20,7 +20,8 @@ return new class extends Migration
             $table->string('address', 255);
             $table->string('phone', 30);
             $table->boolean('is_trusted')->default(false);
-            $table->string('verification_status', 20);
+            $table->string('specialty', 150)->nullable();
+            $table->string('verification_status', 20)->default('pending');
             $table->timestamps();
         });
     }

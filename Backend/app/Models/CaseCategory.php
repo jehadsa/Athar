@@ -17,9 +17,13 @@ class CaseCategory extends Model
         return $this->hasMany(MedicalCase::class);
     }
 
+<<<<<<< HEAD
     public function donors():HasMany
     {
         return $this->hasMany(Donor::class);
     }
+=======
+
+>>>>>>> origin/enas
 }
 

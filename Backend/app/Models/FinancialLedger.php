@@ -23,7 +23,14 @@ class FinancialLedger extends Model
             'created_at' => 'datetime',
         ];
     }
+<<<<<<< HEAD
    
+=======
+    public function donation():BelongsTo
+    {
+        return $this->belongsTo(Donation::class);
+    }
+>>>>>>> origin/enas
     public function medical_case():BelongsTo
     {
         return $this->belongsTo(MedicalCase::class);

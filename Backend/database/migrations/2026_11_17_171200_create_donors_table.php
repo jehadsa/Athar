@@ -14,8 +14,12 @@ return new class extends Migration
         Schema::create('donors', function (Blueprint $table) {
             $table->id();
             $table->foreignId('user_id')->constrained()->onDelete('cascade');
+<<<<<<< HEAD
             $table->foreignId('case_category_id')->nullable()->constrained('case_categories')->onDelete('set null');
             $table->decimal('default_budget', 10, 2)->default(0);
+=======
+            $table->decimal('default_budget', 15, 2)->default(0);
+>>>>>>> origin/enas
             $table->boolean('is_anonymous_default')->default(false);
             $table->json('saved_cases')->nullable();
             $table->timestamps();

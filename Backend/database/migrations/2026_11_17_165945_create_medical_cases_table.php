@@ -13,6 +13,7 @@ return new class extends Migration
     {
         Schema::create('medical_cases', function (Blueprint $table) {
             $table->id();
+            $table->string('case_number', 30)->unique();
             $table->string('title');
             $table->text('description')->nullable();
             $table->foreignId('case_category_id')->constrained('case_categories')->onDelete('cascade');
@@ -20,11 +21,11 @@ return new class extends Migration
             $table->foreignId('patient_id')->constrained('patients')->onDelete('cascade');
             $table->foreignId('charity_id')->nullable()->constrained('charities')->onDelete('set null');
 
-           
+
             $table->decimal('required_amount', 10, 2);
             $table->decimal('collected_amount', 10, 2)->default(0);
-            $table->string('verification_status');
-            $table->string('funding_status');
+            $table->string('verification_status', 20)->default('pending');
+            $table->string('funding_status', 50)->default('pending');
             $table->text('rejection_reason')->nullable();
             $table->date('deadline')->nullable();
             $table->timestamp('published_at')->nullable();

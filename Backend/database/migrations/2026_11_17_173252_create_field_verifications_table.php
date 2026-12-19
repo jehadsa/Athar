@@ -19,7 +19,8 @@ return new class extends Migration
             $table->boolean('medical_approved')->default(false);
             $table->integer('financial_approved')->default(0);
             $table->text('notes')->nullable();
-            $table->timestamp('verified_at');
+            $table->timestamp('verified_at')->useCurrent();
+
         });
     }
 

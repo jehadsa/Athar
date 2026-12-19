@@ -7,7 +7,11 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class AuditLog extends Model
 {
+<<<<<<< HEAD
 
+=======
+    public $timestamps = false;
+>>>>>>> origin/enas
     protected $fillable = [
         'user_id',
         'action',
@@ -29,4 +33,8 @@ class AuditLog extends Model
     {
         return $this->belongsTo(User::class);
     }
+<<<<<<< HEAD
+=======
+
+>>>>>>> origin/enas
 }
