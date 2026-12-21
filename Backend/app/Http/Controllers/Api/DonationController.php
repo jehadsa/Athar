@@ -15,7 +15,7 @@ class DonationController extends Controller
 {
     public function index(Request $request): JsonResponse
     {
-       $query = Donation::query()->latest('id');
+        $query = Donation::query()->latest('id');
 
         if ($request->filled('donor_id')) {
             $query->where('donor_id', $request->integer('donor_id'));
@@ -63,15 +63,23 @@ class DonationController extends Controller
     public function complete(Donation $donation): JsonResponse
     {
         return DB::transaction(function () use ($donation) {
-            $donation = Donation::whereKey($donation->id)->lockForUpdate()->first();
+            $lockedDonation = Donation::whereKey($donation->id)->lockForUpdate()->first();
 
-            if ($donation->status !== 'pending') {
+            if (! $lockedDonation) {
+                return response()->json(['message' => 'Donation not found.'], 404);
+            }
+
+            if ($lockedDonation->status !== 'pending') {
                 return response()->json(['message' => 'Only pending donations can be completed.'], 409);
             }
 
-            $case = MedicalCase::whereKey($donation->medical_case_id)->lockForUpdate()->first();
+            $case = MedicalCase::whereKey($lockedDonation->medical_case_id)->lockForUpdate()->first();
 
-            $newTotal = round((float) $case->collected_amount + (float) $donation->amount, 2);
+            if (! $case) {
+                return response()->json(['message' => 'Medical case not found.'], 404);
+            }
+
+            $newTotal = round((float) $case->collected_amount + (float) $lockedDonation->amount, 2);
 
             if ($newTotal > (float) $case->required_amount) {
                 return response()->json(['message' => 'Donation exceeds the remaining amount of this case.'], 422);
@@ -80,9 +88,9 @@ class DonationController extends Controller
             FinancialLedger::create([
                 'medical_case_id' => $case->id,
                 'entry_type'      => 'donation',
-                'amount'          => $donation->amount,
+                'amount'          => $lockedDonation->amount,
                 'balance_after'   => $newTotal,
-                'description'     => 'Donation ' . $donation->transaction_reference,
+                'description'     => 'Donation ' . $lockedDonation->transaction_reference,
             ]);
 
             $case->update([
@@ -90,12 +98,12 @@ class DonationController extends Controller
                 'funding_status'   => $newTotal >= (float) $case->required_amount ? 'funded' : 'in_progress',
             ]);
 
-            $donation->update([
-                'status'      => 'completed',
-                'donated_at'  => now(),
+            $lockedDonation->update([
+                'status'     => 'completed',
+                'donated_at' => now(),
             ]);
 
-            return response()->json($donation);
+            return response()->json($lockedDonation->fresh());
         });
     }
 }

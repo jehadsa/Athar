@@ -11,65 +11,55 @@ class UserSeeder extends Seeder
 {
     public function run(): void
     {
-        $roles = Role::all()->keyBy('name');
-
         $users = [
             [
-                'name' => 'مدير النظام',
-                'email' => 'admin@athar.test',
-                'password' => Hash::make('Password123!'),
-                'phone' => '0990000001',
-                'status' => 'active',
-                'role' => 'admin',
-            ],
-            [
-                'name' => 'د. مراجع طبي',
-                'email' => 'reviewer@athar.test',
-                'password' => Hash::make('Password123!'),
-                'phone' => '0990000002',
-                'status' => 'active',
-                'role' => 'reviewer',
-            ],
-            [
-                'name' => 'حساب جمعية طبية',
-                'email' => 'charity@athar.test',
-                'password' => Hash::make('Password123!'),
-                'phone' => '0990000003',
-                'status' => 'active',
                 'role' => 'charity',
+                'name' => 'Athar Charity',
+                'email' => 'charity@athar.com',
+                'phone' => '0911111111',
             ],
             [
-                'name' => 'مريض تجريبي',
-                'email' => 'patient@athar.test',
-                'password' => Hash::make('Password123!'),
-                'phone' => '0990000004',
-                'status' => 'active',
+                'role' => 'medical_facility',
+                'name' => 'Al-Amal Medical Facility',
+                'email' => 'facility@athar.com',
+                'phone' => '0922222222',
+            ],
+            [
+                'role' => 'expert',
+                'name' => 'Dr. Ahmad Expert',
+                'email' => 'expert@athar.com',
+                'phone' => '0933333333',
+            ],
+            [
                 'role' => 'patient',
+                'name' => 'Test Patient',
+                'email' => 'patient@athar.com',
+                'phone' => '0944444444',
             ],
             [
-                'name' => 'متبرع تجريبي',
-                'email' => 'donor@athar.test',
-                'password' => Hash::make('Password123!'),
-                'phone' => '0990000005',
-                'status' => 'active',
                 'role' => 'donor',
+                'name' => 'Test Donor',
+                'email' => 'donor@athar.com',
+                'phone' => '0955555555',
             ],
         ];
 
-        foreach ($users as $userData) {
-            $role = $roles->get($userData['role']);
+        foreach ($users as $data) {
+            $role = Role::query()->where('name', $data['role'])->first();
+
             if (! $role) {
                 continue;
             }
 
-            User::firstOrCreate(
-                ['email' => $userData['email']],
+            User::query()->firstOrCreate(
+                ['email' => $data['email']],
                 [
-                    'name' => $userData['name'],
-                    'password' => $userData['password'],
-                    'phone' => $userData['phone'],
-                    'status' => $userData['status'],
                     'role_id' => $role->id,
+                    'name' => $data['name'],
+                    'phone' => $data['phone'],
+                    'password' => Hash::make('password123'),
+                    'status' => 'active',
+                    'email_verified_at' => now(),
                 ]
             );
         }

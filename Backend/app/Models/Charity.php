@@ -4,7 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
-use Illuminate\Database\Eloquent\Relations\HasMany;
+
 
 class Charity extends Model
 {
@@ -33,6 +33,6 @@ class Charity extends Model
     {
         return $this->hasMany(MedicalCase::class);
     }
-   
+
 
 }

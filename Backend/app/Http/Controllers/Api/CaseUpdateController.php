@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\CaseUpdate;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 
 class CaseUpdateController extends Controller
 {
@@ -52,10 +53,10 @@ class CaseUpdateController extends Controller
         return response()->json($caseUpdate);
     }
 
-    public function destroy(CaseUpdate $caseUpdate): JsonResponse
+    public function destroy(CaseUpdate $caseUpdate): Response
     {
         $caseUpdate->delete();
 
-        return response()->json(null, 204);
+        return response()->noContent();
     }
 }

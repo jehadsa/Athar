@@ -14,7 +14,6 @@ return new class extends Migration
             $table->id();
             $table->foreignId('medical_facility_id')->constrained('medical_facilities');
             $table->foreignId('user_id')->constrained('users')->onDelete('cascade');
-            $table->foreignId('partner_id')->constrained('partners')->onDelete('cascade');
             $table->string('position', 100);
 
         });

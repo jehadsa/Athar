@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Models\Charity;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
+use Illuminate\Validation\Rule;
 
 class CharityController extends Controller
 {
@@ -23,8 +25,12 @@ class CharityController extends Controller
             'email'               => ['nullable', 'email', 'max:255', 'unique:charities,email'],
             'address'             => ['nullable', 'string', 'max:255'],
             'license_file'        => ['nullable', 'string', 'max:500'],
-            'verification_status' => ['sometimes', 'string', 'max:20'],
+            'verification_status' => ['sometimes', 'string', Rule::in(['pending', 'verified', 'rejected'])],
         ]);
+
+        if (($data['verification_status'] ?? 'pending') === 'verified') {
+            $data['verified_at'] = now();
+        }
 
         return response()->json(Charity::create($data), 201);
     }
@@ -38,20 +44,36 @@ class CharityController extends Controller
     {
         $data = $request->validate([
             'name'                => ['sometimes', 'string', 'max:255'],
-            'registration_number' => ['sometimes', 'string', 'max:255', 'unique:charities,registration_number,' . $charity->id],
+            'registration_number' => [
+                'sometimes',
+                'string',
+                'max:255',
+                Rule::unique('charities', 'registration_number')->ignore($charity->id),
+            ],
             'phone'               => ['sometimes', 'string', 'max:255'],
-            'email'               => ['nullable', 'email', 'max:255', 'unique:charities,email,' . $charity->id],
+            'email'               => [
+                'nullable',
+                'email',
+                'max:255',
+                Rule::unique('charities', 'email')->ignore($charity->id),
+            ],
             'address'             => ['nullable', 'string', 'max:255'],
             'license_file'        => ['nullable', 'string', 'max:500'],
-            'verification_status' => ['sometimes', 'string', 'max:20'],
+            'verification_status' => ['sometimes', 'string', Rule::in(['pending', 'verified', 'rejected'])],
         ]);
+
+        if (array_key_exists('verification_status', $data)) {
+            $data['verified_at'] = $data['verification_status'] === 'verified'
+                ? ($charity->verified_at ?? now())
+                : null;
+        }
 
         $charity->update($data);
 
         return response()->json($charity);
     }
 
-    public function destroy(Charity $charity): JsonResponse
+    public function destroy(Charity $charity): JsonResponse|Response
     {
         if ($charity->medicalCases()->exists()) {
             return response()->json(['message' => 'Cannot delete a charity that has medical cases.'], 409);
@@ -59,6 +81,6 @@ class CharityController extends Controller
 
         $charity->delete();
 
-        return response()->json(null, 204);
+        return response()->noContent();
     }
 }

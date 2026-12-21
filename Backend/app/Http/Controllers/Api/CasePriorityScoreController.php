@@ -51,6 +51,6 @@ class CasePriorityScoreController extends Controller
             'calculated_at'     => now(),
         ]);
 
-        return response()->json($score, 201);
+        return response()->json($score->load('medicalCase'), 201);
     }
 }

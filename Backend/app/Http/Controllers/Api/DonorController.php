@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Donor;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 
 class DonorController extends Controller
 {
@@ -45,10 +46,10 @@ class DonorController extends Controller
 
         $donor->update($data);
 
-        return response()->json($donor);
+        return response()->json($donor->fresh());
     }
 
-    public function destroy(Donor $donor): JsonResponse
+    public function destroy(Donor $donor): JsonResponse|Response
     {
         if ($donor->donations()->exists()) {
             return response()->json(['message' => 'Cannot delete a donor that has donations.'], 409);
@@ -56,6 +57,6 @@ class DonorController extends Controller
 
         $donor->delete();
 
-        return response()->json(null, 204);
+        return response()->noContent();
     }
 }

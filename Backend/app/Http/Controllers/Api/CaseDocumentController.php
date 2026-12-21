@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\CaseDocument;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
@@ -63,13 +64,15 @@ class CaseDocumentController extends Controller
         return response()->json($caseDocument);
     }
 
-    public function destroy(CaseDocument $caseDocument): JsonResponse
+    public function destroy(CaseDocument $caseDocument): Response
     {
-        Storage::disk('local')->delete($caseDocument->file_path);
+        if ($caseDocument->file_path) {
+            Storage::disk('local')->delete($caseDocument->file_path);
+        }
 
         $caseDocument->delete();
 
-        return response()->json(null, 204);
+        return response()->noContent();
     }
 
     public function download(CaseDocument $caseDocument)
@@ -83,4 +86,5 @@ class CaseDocumentController extends Controller
             $caseDocument->original_name
         );
     }
+    
 }

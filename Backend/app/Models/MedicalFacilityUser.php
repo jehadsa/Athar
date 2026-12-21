@@ -2,11 +2,10 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\Pivot;
 
-class MedicalFacilityUser extends Model
+class MedicalFacilityUser extends Pivot
 {
-    //
     protected $table = 'medical_facility_user';
 
     public $timestamps = false;

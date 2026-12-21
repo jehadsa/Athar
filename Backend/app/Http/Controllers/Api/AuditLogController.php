@@ -11,15 +11,25 @@ class AuditLogController extends Controller
 {
     public function index(Request $request): JsonResponse
     {
+        $validated = $request->validate([
+            'user_id'     => ['nullable', 'integer'],
+            'entity_type' => ['nullable', 'string', 'max:100'],
+            'entity_id'   => ['nullable', 'integer'],
+            'action'      => ['nullable', 'string', 'max:100'],
+            'per_page'    => ['nullable', 'integer', 'min:1', 'max:100'],
+        ]);
+
         $query = AuditLog::query()->latest('id');
 
         foreach (['user_id', 'entity_type', 'entity_id', 'action'] as $filter) {
-            if ($request->filled($filter)) {
-                $query->where($filter, $request->input($filter));
+            if (array_key_exists($filter, $validated) && $validated[$filter] !== null) {
+                $query->where($filter, $validated[$filter]);
             }
         }
 
-        return response()->json($query->paginate(20));
+        return response()->json(
+            $query->paginate($validated['per_page'] ?? 20)
+        );
     }
 
     public function show(AuditLog $auditLog): JsonResponse

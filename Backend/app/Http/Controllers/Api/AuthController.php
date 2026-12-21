@@ -32,8 +32,8 @@ class AuthController extends Controller
             'status'   => 'active',
         ]);
 
-        return response()->json([
-            'user'  => $user,
+       return response()->json([
+            'user'  => $user->load('role'),
             'token' => $user->createToken('api-token')->plainTextToken,
         ], 201);
     }
@@ -55,8 +55,8 @@ class AuthController extends Controller
             return response()->json(['message' => 'Account is not active.'], 403);
         }
 
-        return response()->json([
-            'user'  => $user,
+      return response()->json([
+            'user'  => $user->load('role'),
             'token' => $user->createToken('api-token')->plainTextToken,
         ]);
     }
@@ -68,7 +68,11 @@ class AuthController extends Controller
 
     public function logout(Request $request): JsonResponse
     {
-        $request->user()->currentAccessToken()->delete();
+        $token = $request->user()?->currentAccessToken();
+
+        if ($token) {
+            $token->delete();
+        }
 
         return response()->json(['message' => 'Logged out.']);
     }

@@ -10,15 +10,38 @@ class CaseCategorySeeder extends Seeder
     public function run(): void
     {
         $categories = [
-            ['name' => 'جراحة', 'description' => 'عمليات جراحية وتدخلات طبية'],
-            ['name' => 'أدوية', 'description' => 'تأمين أدوية إسعافية أو مزمنة'],
-            ['name' => 'فحوصات وتحاليل', 'description' => 'صور شعاعية وتحاليل مخبرية'],
-            ['name' => 'أورام وعلاج كيماوي', 'description' => 'حالات الأورام والمتابعة العلاجية'],
-            ['name' => 'علاج فيزيائي وتأهيل', 'description' => 'جلسات تأهيل وعلاج حركي'],
+            [
+                'name' => 'العمليات الجراحية',
+                'description' => 'تغطية تكاليف العمليات الجراحية بمختلف تخصصاتها',
+            ],
+            [
+                'name' => 'الأدوية والمستلزمات',
+                'description' => 'تأمين الأدوية النوعية والمستلزمات الطبية',
+            ],
+            [
+                'name' => 'الأمراض المزمنة',
+                'description' => 'متابعة وعلاج الحالات المزمنة طويلة الأمد',
+            ],
+            [
+                'name' => 'الحالات الإسعافية',
+                'description' => 'تدخلات عاجلة وحالات الطوارئ والعناية المركزة',
+            ],
+            [
+                'name' => 'الأمومة والطفولة',
+                'description' => 'رعاية الحوامل وحديثي الولادة والأطفال',
+            ],
+            [
+                'name' => 'الفحوصات والتشخيص',
+                'description' => 'صور شعاعية وتحاليل مخبرية متخصصة',
+            ],
+            [
+                'name' => 'التأهيل والأجهزة التعويضية',
+                'description' => 'علاج فيزيائي وأطراف أو أجهزة مساعدة',
+            ],
         ];
 
         foreach ($categories as $category) {
-            CaseCategory::firstOrCreate(
+            CaseCategory::query()->firstOrCreate(
                 ['name' => $category['name']],
                 ['description' => $category['description']]
             );

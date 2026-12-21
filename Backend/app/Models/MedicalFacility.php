@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class MedicalFacility extends Model
 {
-    //
+
     protected $fillable = [
         'name',
         'type',
@@ -34,7 +34,7 @@ class MedicalFacility extends Model
     }
 
 
-    public function users()
+    public function users():BelongsToMany
     {
         return $this->belongsToMany(User::class, 'medical_facility_user', 'medical_facility_id', 'user_id')
             ->using(MedicalFacilityUser::class)

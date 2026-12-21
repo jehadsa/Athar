@@ -14,11 +14,24 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        $this->call([
-            RolePermissionSeeder::class,
+      $this->call([
+            RoleSeeder::class,
             CaseCategorySeeder::class,
+
+            // 2. المستخدمون والصلاحيات
+            AdminSeeder::class,
             UserSeeder::class,
-          
-        ]);
+            RolePermissionSeeder::class,
+
+            // 3. ملفات المستخدمين المرتبطة بـ user_id
+            PatientSeeder::class,
+            DonorSeeder::class,
+            ExpertSeeder::class,
+
+            // 4. الجهات والمرافق والربط الوسيط
+            CharitySeeder::class,
+            MedicalFacilitySeeder::class,
+     ]);
     }
+
 }
