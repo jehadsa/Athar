@@ -18,9 +18,9 @@ class ExpertController extends Controller
     {
         $data = $request->validate([
             'user_id'              => ['required', 'integer', 'exists:users,id', 'unique:experts,user_id'],
-            'expert_type'          => ['required', 'string', 'max:30'],
-            'specialty'            => ['nullable', 'string', 'max:150'],
-            'license_number'       => ['nullable', 'string', 'max:100'],
+            'expert_type'          => ['required', 'string', 'max:100'],   
+            'specialty'            => ['nullable', 'string', 'max:30'],
+            'licence_number'       => ['nullable', 'string', 'max:255'],
             'years_of_experience'  => ['nullable', 'integer', 'min:0'],
             'verification_status'  => ['sometimes', 'string', 'max:20'],
             'can_publish_directly' => ['sometimes', 'boolean'],
@@ -37,9 +37,9 @@ class ExpertController extends Controller
     public function update(Request $request, Expert $expert): JsonResponse
     {
         $data = $request->validate([
-            'expert_type'          => ['sometimes', 'string', 'max:30'],
-            'specialty'            => ['nullable', 'string', 'max:150'],
-            'license_number'       => ['nullable', 'string', 'max:100'],
+           'expert_type'           => ['sometimes', 'string', 'max:100'],  
+            'specialty'            => ['nullable', 'string', 'max:30'],
+            'licence_number'       => ['nullable', 'string', 'max:255'],
             'years_of_experience'  => ['nullable', 'integer', 'min:0'],
             'verification_status'  => ['sometimes', 'string', 'max:20'],
             'can_publish_directly' => ['sometimes', 'boolean'],

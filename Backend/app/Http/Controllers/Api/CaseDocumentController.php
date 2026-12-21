@@ -9,6 +9,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Filesystem\FilesystemAdapter;
 
 class CaseDocumentController extends Controller
 {
@@ -76,15 +77,14 @@ class CaseDocumentController extends Controller
     }
 
     public function download(CaseDocument $caseDocument)
-    {
-        if (! Storage::disk('local')->exists($caseDocument->file_path)) {
-            return response()->json(['message' => 'File not found.'], 404);
-        }
+        {
+            /** @var FilesystemAdapter $disk */
+            $disk = Storage::disk('local');
 
-        return Storage::disk('local')->download(
-            $caseDocument->file_path,
-            $caseDocument->original_name
-        );
-    }
-    
+            if (! $disk->exists($caseDocument->file_path)) {
+                return response()->json(['message' => 'File not found.'], 404);
+            }
+
+            return $disk->download($caseDocument->file_path, $caseDocument->original_name);
+        }
 }

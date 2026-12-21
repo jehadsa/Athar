@@ -87,8 +87,8 @@ class DonationController extends Controller
 
             FinancialLedger::create([
                 'medical_case_id' => $case->id,
-                'entry_type'      => 'donation',
-                'amount'          => $lockedDonation->amount,
+                'entry_type'      =>'credit',
+                'amount'          => $donation->amount,
                 'balance_after'   => $newTotal,
                 'description'     => 'Donation ' . $lockedDonation->transaction_reference,
             ]);

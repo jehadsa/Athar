@@ -19,9 +19,9 @@ class CharityController extends Controller
     public function store(Request $request): JsonResponse
     {
         $data = $request->validate([
-            'name'                => ['required', 'string', 'max:255'],
-            'registration_number' => ['required', 'string', 'max:255', 'unique:charities,registration_number'],
-            'phone'               => ['required', 'string', 'max:255'],
+            'name'                => ['required', 'string', 'max:200'],
+            'registration_number' => ['required', 'string', 'max:100', 'unique:charities,registration_number'],
+            'phone'               => ['required', 'string', 'max:30'],
             'email'               => ['nullable', 'email', 'max:255', 'unique:charities,email'],
             'address'             => ['nullable', 'string', 'max:255'],
             'license_file'        => ['nullable', 'string', 'max:500'],
@@ -43,20 +43,10 @@ class CharityController extends Controller
     public function update(Request $request, Charity $charity): JsonResponse
     {
         $data = $request->validate([
-            'name'                => ['sometimes', 'string', 'max:255'],
-            'registration_number' => [
-                'sometimes',
-                'string',
-                'max:255',
-                Rule::unique('charities', 'registration_number')->ignore($charity->id),
-            ],
-            'phone'               => ['sometimes', 'string', 'max:255'],
-            'email'               => [
-                'nullable',
-                'email',
-                'max:255',
-                Rule::unique('charities', 'email')->ignore($charity->id),
-            ],
+            'name'                => ['required', 'string', 'max:200'],
+            'registration_number' => ['required', 'string', 'max:100', 'unique:charities,registration_number'],
+            'phone'               => ['required', 'string', 'max:30'],
+            'email'               => ['nullable', 'email', 'max:255', 'unique:charities,email,' . $charity->id],
             'address'             => ['nullable', 'string', 'max:255'],
             'license_file'        => ['nullable', 'string', 'max:500'],
             'verification_status' => ['sometimes', 'string', Rule::in(['pending', 'verified', 'rejected'])],
