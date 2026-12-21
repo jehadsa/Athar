@@ -22,13 +22,11 @@ class FieldVerificationController extends Controller
     public function store(Request $request): JsonResponse
     {
         $data = $request->validate([
-            'medical_case_id'     => ['required', 'integer', 'exists:medical_cases,id'],
-            'charity_id'          => ['required_without:medical_facility_id', 'prohibits:medical_facility_id', 'nullable', 'integer', 'exists:charities,id'],
-            'medical_facility_id' => ['required_without:charity_id', 'prohibits:charity_id', 'nullable', 'integer', 'exists:medical_facilities,id'],
-            'verification_type'   => ['required', 'string', 'max:20'],
-            'medical_approved'    => ['sometimes', 'boolean'],
-            'financial_approved'  => ['sometimes', 'boolean'],
-            'notes'               => ['nullable', 'string'],
+            'medical_case_id'    => ['required', 'integer', 'exists:medical_cases,id'],
+            'verification_type'  => ['required', 'string', 'max:20'],
+            'medical_approved'   => ['sometimes', 'boolean'],
+            'financial_approved' => ['sometimes', 'boolean'],
+            'notes'              => ['nullable', 'string'],
         ]);
 
         $data['verified_at'] = now();
