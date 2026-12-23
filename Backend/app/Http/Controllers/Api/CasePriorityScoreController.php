@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\CasePriorityScore;
 use App\Models\MedicalCase;
+use App\Services\PriorityScoreService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -33,20 +34,24 @@ class CasePriorityScoreController extends Controller
         return response()->json($casePriorityScore->load('medicalCase'));
     }
 
-    public function calculate(Request $request, MedicalCase $medicalCase): JsonResponse
-    {
+    public function calculate(
+        Request $request,
+        MedicalCase $medicalCase,
+        PriorityScoreService $priorityScoreService
+    ): JsonResponse {
         $data = $request->validate([
             'severity_score' => ['required', 'integer', 'between:1,10'],
             'urgency_score'  => ['required', 'integer', 'between:1,10'],
             'social_score'   => ['required', 'integer', 'between:1,10'],
         ]);
 
-        $total = round(
-            ($data['severity_score'] * 0.4)
-            + ($data['urgency_score'] * 0.4)
-            + ($data['social_score'] * 0.2),
-            2
+        $total = $priorityScoreService->calculateTotal(
+            (int) $data['severity_score'],
+            (int) $data['urgency_score'],
+            (int) $data['social_score']
         );
+
+
 
         $score = CasePriorityScore::create([
             'medical_case_id'   => $medicalCase->id,
@@ -54,7 +59,7 @@ class CasePriorityScoreController extends Controller
             'urgency_score'     => $data['urgency_score'],
             'social_score'      => $data['social_score'],
             'total_score'       => $total,
-            'algorithm_version' => 'v1',
+            'algorithm_version' => PriorityScoreService::ALGORITHM_VERSION,
             'calculated_at'     => now(),
         ]);
 

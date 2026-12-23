@@ -71,8 +71,13 @@ class MedicalFacilityController extends Controller
             return response()->json(['message' => 'Cannot delete a medical facility that has medical cases.'], 409);
         }
 
+            if ($medicalFacility->users()->exists()) {
+              return response()->json(['message' => 'Cannot delete a medical facility that has users.'], 409);
+            }
+
         $medicalFacility->delete();
 
         return response()->noContent();
     }
 }
+    

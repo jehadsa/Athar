@@ -24,62 +24,119 @@ use App\Http\Controllers\Api\RolePermissionController;
 use App\Http\Controllers\Api\UserController;
 use Illuminate\Support\Facades\Route;
 
-// مسارات المصادقة العامة
+/*
+|--------------------------------------------------------------------------
+| مسارات المصادقة العامة
+|--------------------------------------------------------------------------
+*/
 Route::prefix('auth')->middleware('throttle:6,1')->group(function () {
     Route::post('/register', [AuthController::class, 'register']);
     Route::post('/login', [AuthController::class, 'login']);
 });
 
+// توافقية مع المسارات القديمة إن كان الفرونت يستخدمها مباشرة
+Route::middleware('throttle:6,1')->group(function () {
+    Route::post('/register', [AuthController::class, 'register']);
+    Route::post('/login', [AuthController::class, 'login']);
+});
+
+/*
+|--------------------------------------------------------------------------
+| مسارات محمية (تحتاج توكن)
+|--------------------------------------------------------------------------
+*/
 Route::middleware('auth:sanctum')->group(function () {
-    Route::post('/auth/logout', [AuthController::class, 'logout']);
+    // بيانات المستخدم الحالي
+    Route::get('/me', [AuthController::class, 'me']);
     Route::get('/user', [AuthController::class, 'me']);
 
-    // سجلات التدقيق وإدارة الأدوار والصلاحيات (أدمن فقط)
+    // تسجيل الخروج
+    Route::post('/logout', [AuthController::class, 'logout']);
+    Route::post('/auth/logout', [AuthController::class, 'logout']);
+
+    /*
+    |--------------------------------------------------------------------------
+    | مسارات خاصة بالأدمن فقط
+    |--------------------------------------------------------------------------
+    */
     Route::middleware('role:admin')->group(function () {
+        // سجلات التدقيق
         Route::apiResource('audit-logs', AuditLogController::class)
             ->only(['index', 'show'])
             ->parameters(['audit-logs' => 'auditLog']);
 
+        // إدارة الأدوار
         Route::apiResource('roles', RoleController::class);
+
+        // إدارة الصلاحيات
         Route::apiResource('permissions', PermissionController::class);
+
+        // إدارة المستخدمين
         Route::apiResource('users', UserController::class);
 
+        // ربط الصلاحيات بالأدوار
         Route::get('roles/{role}/permissions', [RolePermissionController::class, 'index']);
         Route::post('roles/{role}/permissions', [RolePermissionController::class, 'attach']);
         Route::put('roles/{role}/permissions', [RolePermissionController::class, 'sync']);
         Route::delete('roles/{role}/permissions/{permission}', [RolePermissionController::class, 'detach']);
     });
 
+    /*
+    |--------------------------------------------------------------------------
+    | الموارد الأساسية
+    |--------------------------------------------------------------------------
+    */
+
+    // تصنيفات الحالات الطبية
     Route::apiResource('case-categories', CaseCategoryController::class);
+
+    // المنشآت الطبية
     Route::apiResource('medical-facilities', MedicalFacilityController::class);
+
+    // الجمعيات الخيرية
     Route::apiResource('charities', CharityController::class);
+
+    // المرضى
     Route::apiResource('patients', PatientController::class);
+
+    // الخبراء الطبيين
     Route::apiResource('experts', ExpertController::class);
+
+    // المتبرعين
     Route::apiResource('donors', DonorController::class);
+
+    // الحالات الطبية
+    Route::patch('medical-cases/{medical_case}/verification-status', [MedicalCaseController::class, 'updateVerificationStatus']);
+    Route::patch('medical-cases/{medical_case}/funding-status', [MedicalCaseController::class, 'updateFundingStatus']);
     Route::apiResource('medical-cases', MedicalCaseController::class);
+
+    // تحديثات الحالة الطبية
     Route::apiResource('case-updates', CaseUpdateController::class);
 
+    // مستندات الحالة الطبية
     Route::get('case-documents/{case_document}/download', [CaseDocumentController::class, 'download']);
     Route::apiResource('case-documents', CaseDocumentController::class);
 
-
+    // التحقق الميداني
     Route::apiResource('field-verifications', FieldVerificationController::class);
 
+    // التبرعات
     Route::post('donations/{donation}/complete', [DonationController::class, 'complete']);
     Route::apiResource('donations', DonationController::class)->only(['index', 'show', 'store']);
 
+    // السجل المالي
     Route::apiResource('financial-ledgers', FinancialLedgerController::class)->only(['index', 'show']);
 
+    // الإشعارات
     Route::post('notifications/read-all', [NotificationController::class, 'markAllAsRead']);
     Route::patch('notifications/{notification}/read', [NotificationController::class, 'markAsRead']);
     Route::apiResource('notifications', NotificationController::class)->only(['index', 'show']);
 
+    // حساب أولوية الحالة
     Route::post('medical-cases/{medical_case}/priority-score', [CasePriorityScoreController::class, 'calculate']);
     Route::apiResource('case-priority-scores', CasePriorityScoreController::class)->only(['index', 'show']);
 
-
-
-    // موظفو الجمعيات (بأسماء مسارات صريحة لتطابق الاختبارات و React)
+    // موظفو الجمعيات
     Route::prefix('charities/{charity}/users')
         ->name('charities.users.')
         ->group(function () {
@@ -88,7 +145,8 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::match(['put', 'patch'], '/{user}', [CharityUserController::class, 'update'])->name('update');
             Route::delete('/{user}', [CharityUserController::class, 'destroy'])->name('destroy');
         });
-   // موظفو المنشآت الطبية
+
+    // موظفو المنشآت الطبية
     Route::prefix('medical-facilities/{medical_facility}/users')
         ->name('medical-facilities.users.')
         ->group(function () {
@@ -98,3 +156,4 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::delete('/{user}', [MedicalFacilityUserController::class, 'destroy'])->name('destroy');
         });
 });
+

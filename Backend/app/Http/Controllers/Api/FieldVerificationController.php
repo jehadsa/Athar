@@ -3,11 +3,14 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\AuditLog;
 use App\Models\FieldVerification;
 use App\Models\MedicalCase;
+use App\Services\NotificationService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 
 class FieldVerificationController extends Controller
@@ -32,7 +35,7 @@ class FieldVerificationController extends Controller
         );
     }
 
-    public function store(Request $request): JsonResponse
+    public function store(Request $request, NotificationService $notifications): JsonResponse
     {
         $data = $request->validate([
             'medical_case_id'    => ['required', 'integer', 'exists:medical_cases,id'],
@@ -54,9 +57,35 @@ class FieldVerificationController extends Controller
             Gate::authorize('approveFinancial', [FieldVerification::class, $case]);
         }
 
-        $verification = FieldVerification::create($data);
+        $verification = DB::transaction(function () use ($data, $request, $notifications, $case) {
+            $verification = FieldVerification::create($data)->fresh();
 
-        return response()->json($verification->fresh(), 201);
+            AuditLog::create([
+                'user_id'     => $request->user()->id,
+                'action'      => 'field_verification_recorded',
+                'entity_type' => 'FieldVerification',
+                'entity_id'   => $verification->id,
+                'old_values'  => null,
+                'new_values'  => $verification->only([
+                    'medical_case_id',
+                    'verification_type',
+                    'medical_approved',
+                    'financial_approved',
+                ]),
+                'ip_address'  => $request->ip(),
+            ]);
+
+            $notifications->notifyFieldVerificationRecorded(
+                $case,
+                $verification->verification_type,
+                (bool) $verification->medical_approved,
+                (bool) $verification->financial_approved
+            );
+
+            return $verification;
+        });
+
+        return response()->json($verification, 201);
     }
 
     public function show(FieldVerification $fieldVerification): JsonResponse
