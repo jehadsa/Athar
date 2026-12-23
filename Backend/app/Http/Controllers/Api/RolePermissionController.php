@@ -7,6 +7,8 @@ use App\Models\Permission;
 use App\Models\Role;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 class RolePermissionController extends Controller
@@ -30,9 +32,15 @@ class RolePermissionController extends Controller
 
         $new = array_diff($data['permission_ids'], $existing);
 
-        if ($new) {
+        if ($new !== []) {
             DB::table('permission_role')->insert(
-                array_map(fn ($id) => ['role_id' => $role->id, 'permission_id' => $id], $new)
+                array_map(
+                    fn (int $id) => [
+                        'role_id'       => $role->id,
+                        'permission_id' => $id,
+                    ],
+                    $new
+                )
             );
         }
 
@@ -47,11 +55,19 @@ class RolePermissionController extends Controller
         ]);
 
         DB::transaction(function () use ($role, $data) {
+            Role::whereKey($role->id)->lockForUpdate()->first();
+
             DB::table('permission_role')->where('role_id', $role->id)->delete();
 
-            if ($data['permission_ids']) {
+            if ($data['permission_ids'] !== []) {
                 DB::table('permission_role')->insert(
-                    array_map(fn ($id) => ['role_id' => $role->id, 'permission_id' => $id], $data['permission_ids'])
+                    array_map(
+                        fn (int $id) => [
+                            'role_id'       => $role->id,
+                            'permission_id' => $id,
+                        ],
+                        $data['permission_ids']
+                    )
                 );
             }
         });
@@ -59,7 +75,7 @@ class RolePermissionController extends Controller
         return response()->json($this->permissionsOf($role));
     }
 
-    public function detach(Role $role, Permission $permission): JsonResponse
+    public function detach(Role $role, Permission $permission): JsonResponse|Response
     {
         $deleted = DB::table('permission_role')
             ->where('role_id', $role->id)
@@ -70,10 +86,10 @@ class RolePermissionController extends Controller
             return response()->json(['message' => 'This permission is not assigned to the role.'], 404);
         }
 
-        return response()->json(null, 204);
+        return response()->noContent();
     }
 
-    private function permissionsOf(Role $role)
+    private function permissionsOf(Role $role): Collection
     {
         return DB::table('permissions')
             ->join('permission_role', 'permissions.id', '=', 'permission_role.permission_id')

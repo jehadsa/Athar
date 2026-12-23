@@ -15,17 +15,25 @@ class DonationController extends Controller
 {
     public function index(Request $request): JsonResponse
     {
+        $validated = $request->validate([
+            'donor_id'        => ['nullable', 'integer'],
+            'medical_case_id' => ['nullable', 'integer'],
+            'per_page'        => ['nullable', 'integer', 'min:1', 'max:100'],
+        ]);
+
         $query = Donation::query()->latest('id');
 
-        if ($request->filled('donor_id')) {
-            $query->where('donor_id', $request->integer('donor_id'));
+        if (array_key_exists('donor_id', $validated) && $validated['donor_id'] !== null) {
+            $query->where('donor_id', $validated['donor_id']);
         }
 
-        if ($request->filled('medical_case_id')) {
-            $query->where('medical_case_id', $request->integer('medical_case_id'));
+        if (array_key_exists('medical_case_id', $validated) && $validated['medical_case_id'] !== null) {
+            $query->where('medical_case_id', $validated['medical_case_id']);
         }
 
-        return response()->json($query->paginate(15));
+        return response()->json(
+            $query->paginate($validated['per_page'] ?? 15)
+        );
     }
 
     public function store(Request $request): JsonResponse
@@ -60,8 +68,12 @@ class DonationController extends Controller
         return response()->json($donation);
     }
 
-    public function complete(Donation $donation): JsonResponse
+    public function complete(Donation $donation, Request $request): JsonResponse
     {
+        if (! $request->user()?->hasRole('admin', 'charity_staff')) {
+            return response()->json(['message' => 'Forbidden.'], 403);
+        }
+
         return DB::transaction(function () use ($donation) {
             $lockedDonation = Donation::whereKey($donation->id)->lockForUpdate()->first();
 
@@ -79,6 +91,10 @@ class DonationController extends Controller
                 return response()->json(['message' => 'Medical case not found.'], 404);
             }
 
+            if ($case->published_at === null) {
+                return response()->json(['message' => 'This case is not published yet.'], 422);
+            }
+
             $newTotal = round((float) $case->collected_amount + (float) $lockedDonation->amount, 2);
 
             if ($newTotal > (float) $case->required_amount) {
@@ -87,8 +103,8 @@ class DonationController extends Controller
 
             FinancialLedger::create([
                 'medical_case_id' => $case->id,
-                'entry_type'      =>'credit',
-                'amount'          => $donation->amount,
+                'entry_type'      => 'credit',
+                'amount'          => $lockedDonation->amount,
                 'balance_after'   => $newTotal,
                 'description'     => 'Donation ' . $lockedDonation->transaction_reference,
             ]);
@@ -106,4 +122,5 @@ class DonationController extends Controller
             return response()->json($lockedDonation->fresh());
         });
     }
-}
+    }
+

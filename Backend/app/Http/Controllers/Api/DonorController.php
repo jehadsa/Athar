@@ -10,8 +10,16 @@ use Illuminate\Http\Response;
 
 class DonorController extends Controller
 {
-    public function index(): JsonResponse
+    public function index(Request $request): JsonResponse
     {
+        $validated = $request->validate([
+            'per_page' => ['nullable', 'integer', 'min:1', 'max:100'],
+        ]);
+
+        if (isset($validated['per_page'])) {
+            return response()->json(Donor::query()->latest('id')->paginate($validated['per_page']));
+        }
+
         return response()->json(Donor::all());
     }
 

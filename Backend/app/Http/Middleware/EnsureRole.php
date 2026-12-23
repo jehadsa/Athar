@@ -10,12 +10,22 @@ class EnsureRole
 {
     public function handle(Request $request, Closure $next, string ...$roles): Response
     {
-        $role = $request->user()?->role?->name;
+        $user = $request->user();
 
-        if (! $role || ! in_array($role, $roles, true)) {
-           return response()->json([
-    'message' => 'You do not have permission to perform this action.',
-     ], 403);
+        if (! $user) {
+            return response()->json([
+                'message' => 'Unauthenticated.',
+            ], 401);
+        }
+
+        $role = $user->role?->name;
+        $normalizedRole = is_string($role) ? strtolower($role) : null;
+        $allowedRoles = array_map('strtolower', $roles);
+
+        if (! $normalizedRole || ! in_array($normalizedRole, $allowedRoles, true)) {
+            return response()->json([
+                'message' => 'You do not have permission to perform this action.',
+            ], 403);
         }
 
         return $next($request);

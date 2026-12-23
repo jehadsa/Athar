@@ -6,11 +6,23 @@ use App\Http\Controllers\Controller;
 use App\Models\Patient;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
+use Illuminate\Validation\Rule;
 
 class PatientController extends Controller
 {
-    public function index(): JsonResponse
+    public function index(Request $request): JsonResponse
     {
+        $validated = $request->validate([
+            'per_page' => ['nullable', 'integer', 'min:1', 'max:100'],
+        ]);
+
+        if (isset($validated['per_page'])) {
+            return response()->json(
+                Patient::query()->latest('id')->paginate($validated['per_page'])
+            );
+        }
+
         return response()->json(Patient::all());
     }
 
@@ -19,7 +31,7 @@ class PatientController extends Controller
         $data = $request->validate([
             'user_id'              => ['required', 'integer', 'exists:users,id', 'unique:patients,user_id'],
             'date_of_birth'        => ['required', 'date', 'before:today'],
-            'gender'               => ['required', 'string', 'max:10'],
+            'gender'               => ['required', 'string', Rule::in(['male', 'female'])],
             'city'                 => ['required', 'string', 'max:100'],
             'address'              => ['required', 'string', 'max:255'],
             'guardian_relation'    => ['nullable', 'string', 'max:50'],
@@ -41,7 +53,7 @@ class PatientController extends Controller
     {
         $data = $request->validate([
             'date_of_birth'        => ['sometimes', 'date', 'before:today'],
-            'gender'               => ['sometimes', 'string', 'max:10'],
+            'gender'               => ['sometimes', 'string', Rule::in(['male', 'female'])],
             'city'                 => ['sometimes', 'string', 'max:100'],
             'address'              => ['sometimes', 'string', 'max:255'],
             'guardian_relation'    => ['nullable', 'string', 'max:50'],
@@ -53,10 +65,10 @@ class PatientController extends Controller
 
         $patient->update($data);
 
-        return response()->json($patient);
+        return response()->json($patient->fresh());
     }
 
-    public function destroy(Patient $patient): JsonResponse
+    public function destroy(Patient $patient): JsonResponse|Response
     {
         if ($patient->medicalCases()->exists()) {
             return response()->json(['message' => 'Cannot delete a patient that has medical cases.'], 409);
@@ -64,6 +76,6 @@ class PatientController extends Controller
 
         $patient->delete();
 
-        return response()->json(null, 204);
+        return response()->noContent();
     }
 }

@@ -3,30 +3,29 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Api\StoreCharityUserRequest;
+use App\Http\Requests\Api\UpdateCharityUserRequest;
 use App\Models\Charity;
 use App\Models\User;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Validation\Rule;
+use Illuminate\Support\Facades\Gate;
 
 class CharityUserController extends Controller
 {
     public function index(Charity $charity): JsonResponse
     {
+        Gate::authorize('viewStaff', $charity);
+
         return response()->json($this->staffOf($charity)->get());
     }
 
-    public function store(Request $request, Charity $charity): JsonResponse
+    public function store(StoreCharityUserRequest $request, Charity $charity): JsonResponse
     {
-        $data = $request->validate([
-            'user_id'  => [
-                'required', 'integer', 'exists:users,id',
-                Rule::unique('charity_user', 'user_id')->where('charity_id', $charity->id),
-            ],
-            'position' => ['required', 'string', 'max:100'],
-        ]);
+        $data = $request->validated();
 
         DB::table('charity_user')->insert([
             'charity_id' => $charity->id,
@@ -40,11 +39,9 @@ class CharityUserController extends Controller
         );
     }
 
-    public function update(Request $request, Charity $charity, User $user): JsonResponse
+    public function update(UpdateCharityUserRequest $request, Charity $charity, User $user): JsonResponse
     {
-        $data = $request->validate([
-            'position' => ['required', 'string', 'max:100'],
-        ]);
+        $data = $request->validated();
 
         $exists = DB::table('charity_user')
             ->where('charity_id', $charity->id)
@@ -63,8 +60,15 @@ class CharityUserController extends Controller
         return response()->json($this->staffOf($charity)->where('users.id', $user->id)->first());
     }
 
-    public function destroy(Charity $charity, User $user): JsonResponse|Response
+    public function destroy(Request $request, Charity $charity, User $user): JsonResponse|Response
     {
+        Gate::authorize('removeStaff', $charity);
+
+        $actor = $request->user();
+        if ($actor && $actor->id === $user->id && ($actor->role ?? null) !== 'admin') {
+            return response()->json(['message' => 'You cannot remove yourself from the charity.'], 422);
+        }
+
         $deleted = DB::table('charity_user')
             ->where('charity_id', $charity->id)
             ->where('user_id', $user->id)
@@ -77,7 +81,7 @@ class CharityUserController extends Controller
         return response()->noContent();
     }
 
-    private function staffOf(Charity $charity)
+    private function staffOf(Charity $charity): Builder
     {
         return DB::table('charity_user')
             ->join('users', 'users.id', '=', 'charity_user.user_id')

@@ -11,17 +11,25 @@ class NotificationController extends Controller
 {
     public function index(Request $request): JsonResponse
     {
+        $validated = $request->validate([
+            'user_id'  => ['nullable', 'integer'],
+            'is_read'  => ['nullable', 'boolean'],
+            'per_page' => ['nullable', 'integer', 'min:1', 'max:100'],
+        ]);
+
         $query = Notification::query()->latest('id');
 
-        if ($request->filled('user_id')) {
-            $query->where('user_id', $request->integer('user_id'));
+        if (array_key_exists('user_id', $validated) && $validated['user_id'] !== null) {
+            $query->where('user_id', $validated['user_id']);
         }
 
-        if ($request->has('is_read')) {
-            $query->where('is_read', $request->boolean('is_read'));
+        if (array_key_exists('is_read', $validated) && $validated['is_read'] !== null) {
+            $query->where('is_read', (bool) $validated['is_read']);
         }
 
-        return response()->json($query->paginate(15));
+        return response()->json(
+            $query->paginate($validated['per_page'] ?? 15)
+        );
     }
 
     public function show(Notification $notification): JsonResponse
@@ -38,7 +46,7 @@ class NotificationController extends Controller
             ]);
         }
 
-        return response()->json($notification);
+        return response()->json($notification->fresh());
     }
 
     public function markAllAsRead(Request $request): JsonResponse
@@ -49,7 +57,10 @@ class NotificationController extends Controller
 
         $count = Notification::where('user_id', $data['user_id'])
             ->where('is_read', false)
-            ->update(['is_read' => true, 'read_at' => now()]);
+            ->update([
+                'is_read' => true,
+                'read_at' => now(),
+            ]);
 
         return response()->json(['marked_as_read' => $count]);
     }

@@ -12,13 +12,20 @@ class CaseUpdateController extends Controller
 {
     public function index(Request $request): JsonResponse
     {
+        $validated = $request->validate([
+            'medical_case_id' => ['nullable', 'integer'],
+            'per_page'        => ['nullable', 'integer', 'min:1', 'max:100'],
+        ]);
+
         $query = CaseUpdate::query()->latest();
 
-        if ($request->filled('medical_case_id')) {
-            $query->where('medical_case_id', $request->integer('medical_case_id'));
+        if (array_key_exists('medical_case_id', $validated) && $validated['medical_case_id'] !== null) {
+            $query->where('medical_case_id', $validated['medical_case_id']);
         }
 
-        return response()->json($query->paginate(15));
+        return response()->json(
+            $query->paginate($validated['per_page'] ?? 15)
+        );
     }
 
     public function store(Request $request): JsonResponse
@@ -50,7 +57,7 @@ class CaseUpdateController extends Controller
 
         $caseUpdate->update($data);
 
-        return response()->json($caseUpdate);
+        return response()->json($caseUpdate->fresh());
     }
 
     public function destroy(CaseUpdate $caseUpdate): Response

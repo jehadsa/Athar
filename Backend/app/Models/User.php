@@ -105,4 +105,13 @@ class User extends Authenticatable
             ->using(MedicalFacilityUser::class)
             ->withPivot('position');
     }
+        //فحص الدور او ربطه بمستخدم ما
+   public function hasRole(string ...$roles): bool
+{
+    $roleName = $this->relationLoaded('role')
+        ? $this->role?->name
+        : $this->role()->value('name');
+
+    return $roleName !== null && in_array($roleName, $roles, true);
+}
  }

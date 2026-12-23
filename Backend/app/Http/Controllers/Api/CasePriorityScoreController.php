@@ -12,18 +12,25 @@ class CasePriorityScoreController extends Controller
 {
     public function index(Request $request): JsonResponse
     {
+        $validated = $request->validate([
+            'medical_case_id' => ['nullable', 'integer'],
+            'per_page'        => ['nullable', 'integer', 'min:1', 'max:100'],
+        ]);
+
         $query = CasePriorityScore::query()->latest('id');
 
-        if ($request->filled('medical_case_id')) {
-            $query->where('medical_case_id', $request->integer('medical_case_id'));
+        if (array_key_exists('medical_case_id', $validated) && $validated['medical_case_id'] !== null) {
+            $query->where('medical_case_id', $validated['medical_case_id']);
         }
 
-        return response()->json($query->paginate(15));
+        return response()->json(
+            $query->paginate($validated['per_page'] ?? 15)
+        );
     }
 
     public function show(CasePriorityScore $casePriorityScore): JsonResponse
     {
-        return response()->json($casePriorityScore);
+        return response()->json($casePriorityScore->load('medicalCase'));
     }
 
     public function calculate(Request $request, MedicalCase $medicalCase): JsonResponse

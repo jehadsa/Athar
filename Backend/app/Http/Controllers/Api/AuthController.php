@@ -21,18 +21,19 @@ class AuthController extends Controller
             'role'     => ['required', 'in:patient,donor'],
         ]);
 
+        $email = strtolower(trim($data['email']));
         $role = Role::where('name', $data['role'])->firstOrFail();
 
         $user = User::create([
             'role_id'  => $role->id,
             'name'     => $data['name'],
-            'email'    => $data['email'],
+            'email'    => $email,
             'phone'    => $data['phone'] ?? null,
             'password' => $data['password'],
             'status'   => 'active',
         ]);
 
-       return response()->json([
+        return response()->json([
             'user'  => $user->load('role'),
             'token' => $user->createToken('api-token')->plainTextToken,
         ], 201);
@@ -45,7 +46,8 @@ class AuthController extends Controller
             'password' => ['required', 'string'],
         ]);
 
-        $user = User::where('email', $data['email'])->first();
+        $email = strtolower(trim($data['email']));
+        $user = User::where('email', $email)->first();
 
         if (! $user || ! Hash::check($data['password'], $user->password)) {
             return response()->json(['message' => 'Invalid credentials.'], 401);
@@ -55,7 +57,7 @@ class AuthController extends Controller
             return response()->json(['message' => 'Account is not active.'], 403);
         }
 
-      return response()->json([
+        return response()->json([
             'user'  => $user->load('role'),
             'token' => $user->createToken('api-token')->plainTextToken,
         ]);
@@ -63,7 +65,7 @@ class AuthController extends Controller
 
     public function me(Request $request): JsonResponse
     {
-        return response()->json($request->user()->load('role'));
+        return response()->json($request->user()?->load('role'));
     }
 
     public function logout(Request $request): JsonResponse

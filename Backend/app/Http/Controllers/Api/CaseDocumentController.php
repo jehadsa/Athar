@@ -4,12 +4,13 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\CaseDocument;
+use Illuminate\Filesystem\FilesystemAdapter;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
-use Illuminate\Filesystem\FilesystemAdapter;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class CaseDocumentController extends Controller
 {
@@ -76,15 +77,17 @@ class CaseDocumentController extends Controller
         return response()->noContent();
     }
 
-    public function download(CaseDocument $caseDocument)
-        {
-            /** @var FilesystemAdapter $disk */
-            $disk = Storage::disk('local');
+    public function download(CaseDocument $caseDocument): StreamedResponse|JsonResponse
+    {
+        /** @var FilesystemAdapter $disk */
+        $disk = Storage::disk('local');
 
-            if (! $disk->exists($caseDocument->file_path)) {
-                return response()->json(['message' => 'File not found.'], 404);
-            }
-
-            return $disk->download($caseDocument->file_path, $caseDocument->original_name);
+        if (! $caseDocument->file_path || ! $disk->exists($caseDocument->file_path)) {
+            return response()->json(['message' => 'File not found.'], 404);
         }
+
+        $downloadName = $caseDocument->original_name ?: basename($caseDocument->file_path);
+
+        return $disk->download($caseDocument->file_path, $downloadName);
+    }
 }

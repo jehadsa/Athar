@@ -3,29 +3,29 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Api\StoreMedicalFacilityUserRequest;
+use App\Http\Requests\Api\UpdateMedicalFacilityUserRequest;
 use App\Models\MedicalFacility;
 use App\Models\User;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Validation\Rule;
+use Illuminate\Support\Facades\Gate;
 
 class MedicalFacilityUserController extends Controller
 {
     public function index(MedicalFacility $medicalFacility): JsonResponse
     {
+        Gate::authorize('viewStaff', $medicalFacility);
+
         return response()->json($this->staffOf($medicalFacility)->get());
     }
 
-    public function store(Request $request, MedicalFacility $medicalFacility): JsonResponse
+    public function store(StoreMedicalFacilityUserRequest $request, MedicalFacility $medicalFacility): JsonResponse
     {
-        $data = $request->validate([
-            'user_id'  => [
-                'required', 'integer', 'exists:users,id',
-                Rule::unique('medical_facility_user', 'user_id')->where('medical_facility_id', $medicalFacility->id),
-            ],
-            'position' => ['required', 'string', 'max:100'],
-        ]);
+        $data = $request->validated();
 
         DB::table('medical_facility_user')->insert([
             'medical_facility_id' => $medicalFacility->id,
@@ -39,26 +39,39 @@ class MedicalFacilityUserController extends Controller
         );
     }
 
-    public function update(Request $request, MedicalFacility $medicalFacility, User $user): JsonResponse
-    {
-        $data = $request->validate([
-            'position' => ['required', 'string', 'max:100'],
-        ]);
+    public function update(
+        UpdateMedicalFacilityUserRequest $request,
+        MedicalFacility $medicalFacility,
+        User $user
+    ): JsonResponse {
+        $data = $request->validated();
 
-        $updated = DB::table('medical_facility_user')
+        $exists = DB::table('medical_facility_user')
+            ->where('medical_facility_id', $medicalFacility->id)
+            ->where('user_id', $user->id)
+            ->exists();
+
+        if (! $exists) {
+            return response()->json(['message' => 'This user is not linked to the facility.'], 404);
+        }
+
+        DB::table('medical_facility_user')
             ->where('medical_facility_id', $medicalFacility->id)
             ->where('user_id', $user->id)
             ->update(['position' => $data['position']]);
 
-        if (! $updated) {
-            return response()->json(['message' => 'This user is not linked to the facility, or the position is unchanged.'], 404);
-        }
-
         return response()->json($this->staffOf($medicalFacility)->where('users.id', $user->id)->first());
     }
 
-    public function destroy(MedicalFacility $medicalFacility, User $user): JsonResponse
+    public function destroy(Request $request, MedicalFacility $medicalFacility, User $user): JsonResponse|Response
     {
+        Gate::authorize('removeStaff', $medicalFacility);
+
+        $actor = $request->user();
+        if ($actor && $actor->id === $user->id && ($actor->role ?? null) !== 'admin') {
+            return response()->json(['message' => 'You cannot remove yourself from the facility.'], 422);
+        }
+
         $deleted = DB::table('medical_facility_user')
             ->where('medical_facility_id', $medicalFacility->id)
             ->where('user_id', $user->id)
@@ -68,10 +81,10 @@ class MedicalFacilityUserController extends Controller
             return response()->json(['message' => 'This user is not linked to the facility.'], 404);
         }
 
-        return response()->json(null, 204);
+        return response()->noContent();
     }
 
-    private function staffOf(MedicalFacility $medicalFacility)
+    private function staffOf(MedicalFacility $medicalFacility): Builder
     {
         return DB::table('medical_facility_user')
             ->join('users', 'users.id', '=', 'medical_facility_user.user_id')

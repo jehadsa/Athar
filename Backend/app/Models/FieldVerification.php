@@ -12,11 +12,14 @@ class FieldVerification extends Model
         'verification_type',
         'medical_approved',
         'financial_approved',
-        'notes'
+        'notes',
+        'verified_at'
     ];
 
 
     protected $casts = [
+        'medical_approved'=>'boolean',
+        'financial_approved'=>'boolean',
         'verified_at' => 'datetime',
     ];
 
@@ -24,7 +27,7 @@ class FieldVerification extends Model
     {
         return $this->belongsTo(MedicalCase::class);
     }
-    
+
 
 }
 

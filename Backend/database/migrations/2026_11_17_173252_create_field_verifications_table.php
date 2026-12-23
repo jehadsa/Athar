@@ -16,7 +16,7 @@ return new class extends Migration
             $table->foreignId('medical_case_id')->constrained('medical_cases');
             $table->string('verification_type', 20);
             $table->boolean('medical_approved')->default(false);
-            $table->integer('financial_approved')->default(0);
+            $table->boolean('financial_approved')->default(false);
             $table->text('notes')->nullable();
             $table->timestamp('verified_at')->useCurrent();
 

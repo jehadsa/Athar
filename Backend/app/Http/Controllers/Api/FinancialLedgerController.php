@@ -11,17 +11,24 @@ class FinancialLedgerController extends Controller
 {
     public function index(Request $request): JsonResponse
     {
-        $query = FinancialLedger::query()->latest();
+        $validated = $request->validate([
+            'medical_case_id' => ['nullable', 'integer'],
+            'per_page'        => ['nullable', 'integer', 'min:1', 'max:100'],
+        ]);
 
-        if ($request->filled('medical_case_id')) {
-            $query->where('medical_case_id', $request->integer('medical_case_id'));
+        $query = FinancialLedger::query()->latest('id');
+
+        if (array_key_exists('medical_case_id', $validated) && $validated['medical_case_id'] !== null) {
+            $query->where('medical_case_id', $validated['medical_case_id']);
         }
 
-        return response()->json($query->paginate(15));
+        return response()->json(
+            $query->paginate($validated['per_page'] ?? 15)
+        );
     }
 
     public function show(FinancialLedger $financialLedger): JsonResponse
     {
-        return response()->json($financialLedger);
+        return response()->json($financialLedger->load('medicalCase'));
     }
 }

@@ -3,68 +3,58 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Api\StoreCharityRequest;
+use App\Http\Requests\Api\UpdateCharityRequest;
 use App\Models\Charity;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
-use Illuminate\Validation\Rule;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 
 class CharityController extends Controller
 {
-    public function index(): JsonResponse
+    public function index(Request $request): JsonResponse
     {
-        return response()->json(Charity::all());
-    }
+        Gate::authorize('viewAny', Charity::class);
 
-    public function store(Request $request): JsonResponse
-    {
-        $data = $request->validate([
-            'name'                => ['required', 'string', 'max:200'],
-            'registration_number' => ['required', 'string', 'max:100', 'unique:charities,registration_number'],
-            'phone'               => ['required', 'string', 'max:30'],
-            'email'               => ['nullable', 'email', 'max:255', 'unique:charities,email'],
-            'address'             => ['nullable', 'string', 'max:255'],
-            'license_file'        => ['nullable', 'string', 'max:500'],
-            'verification_status' => ['sometimes', 'string', Rule::in(['pending', 'verified', 'rejected'])],
-        ]);
+        $user = $request->user();
+        $query = Charity::query();
 
-        if (($data['verification_status'] ?? 'pending') === 'verified') {
-            $data['verified_at'] = now();
+        if (! $this->isAdmin($user)) {
+            $charityIds = DB::table('charity_user')
+                ->where('user_id', $user?->id)
+                ->pluck('charity_id');
+
+            $query->whereIn('id', $charityIds);
         }
 
-        return response()->json(Charity::create($data), 201);
+        return response()->json($query->get());
+    }
+
+    public function store(StoreCharityRequest $request): JsonResponse
+    {
+        return response()->json(Charity::create($request->validatedPayload()), 201);
     }
 
     public function show(Charity $charity): JsonResponse
     {
+        Gate::authorize('view', $charity);
+
         return response()->json($charity);
     }
 
-    public function update(Request $request, Charity $charity): JsonResponse
+    public function update(UpdateCharityRequest $request, Charity $charity): JsonResponse
     {
-        $data = $request->validate([
-            'name'                => ['required', 'string', 'max:200'],
-            'registration_number' => ['required', 'string', 'max:100', 'unique:charities,registration_number'],
-            'phone'               => ['required', 'string', 'max:30'],
-            'email'               => ['nullable', 'email', 'max:255', 'unique:charities,email,' . $charity->id],
-            'address'             => ['nullable', 'string', 'max:255'],
-            'license_file'        => ['nullable', 'string', 'max:500'],
-            'verification_status' => ['sometimes', 'string', Rule::in(['pending', 'verified', 'rejected'])],
-        ]);
+        $charity->update($request->validatedPayload($charity));
 
-        if (array_key_exists('verification_status', $data)) {
-            $data['verified_at'] = $data['verification_status'] === 'verified'
-                ? ($charity->verified_at ?? now())
-                : null;
-        }
-
-        $charity->update($data);
-
-        return response()->json($charity);
+        return response()->json($charity->fresh());
     }
 
     public function destroy(Charity $charity): JsonResponse|Response
     {
+        Gate::authorize('delete', $charity);
+
         if ($charity->medicalCases()->exists()) {
             return response()->json(['message' => 'Cannot delete a charity that has medical cases.'], 409);
         }
@@ -72,5 +62,10 @@ class CharityController extends Controller
         $charity->delete();
 
         return response()->noContent();
+    }
+
+    private function isAdmin(?object $user): bool
+    {
+        return ($user?->role ?? null) === 'admin';
     }
 }
