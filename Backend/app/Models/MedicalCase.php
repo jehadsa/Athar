@@ -10,6 +10,24 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class MedicalCase extends Model
 {
+     public const VERIFICATION_TRANSITIONS = [
+        'pending'        => ['under_review'],
+        'under_review'   => ['approved', 'rejected', 'needs_revision'],
+        'needs_revision' => ['pending'],
+        'approved'       => [],
+        'rejected'       => ['under_review'],
+    ];
+
+    public const FUNDING_TRANSITIONS = [
+         'pending'     => ['open', 'cancelled'],
+         'open'        => ['in_progress', 'funded', 'closed', 'cancelled'],
+         'in_progress' => ['funded', 'closed', 'cancelled'],
+         'funded'      => ['closed'],
+         'closed'      => [],
+         'cancelled'   => [],
+    ];
+        
+    public const SYSTEM_FUNDING_STATUSES = ['in_progress', 'funded'];
     protected $fillable = [
         'case_number',
         'title',

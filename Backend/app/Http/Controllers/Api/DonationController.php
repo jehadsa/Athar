@@ -10,6 +10,9 @@ use App\Models\MedicalCase;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use App\Services\NotificationService;
+use App\Services\PaymentGatewayService;
+
 
 class DonationController extends Controller
 {
@@ -60,9 +63,10 @@ class DonationController extends Controller
         return response()->json($donation);
     }
 
-    public function complete(Donation $donation): JsonResponse
+    public function complete(Donation $donation, PaymentGatewayService $paymentGateway, NotificationService $notifications): JsonResponse
     {
-        return DB::transaction(function () use ($donation) {
+        return DB::transaction(function () use ($donation, $paymentGateway, $notifications) {
+
             $lockedDonation = Donation::whereKey($donation->id)->lockForUpdate()->first();
 
             if (! $lockedDonation) {
@@ -84,24 +88,49 @@ class DonationController extends Controller
             if ($newTotal > (float) $case->required_amount) {
                 return response()->json(['message' => 'Donation exceeds the remaining amount of this case.'], 422);
             }
+            $payment = $paymentGateway->charge(
+                (float) $lockedDonation->amount,
+                $lockedDonation->currency,
+                $lockedDonation->payment_method,
+                $lockedDonation->transaction_reference
+            );
+
+            if (! ($payment['success'] ?? false)) {
+                return response()->json([
+                    'message' => $payment['message'] ?? 'Payment gateway declined the transaction.',
+                ], 402);
+            }
+
+            $isFullyFunded = $newTotal >= (float) $case->required_amount;
+
 
             FinancialLedger::create([
                 'medical_case_id' => $case->id,
-                'entry_type'      =>'credit',
-                'amount'          => $donation->amount,
+                'entry_type'      => 'credit',
+                'amount'          => $lockedDonation->amount,
                 'balance_after'   => $newTotal,
-                'description'     => 'Donation ' . $lockedDonation->transaction_reference,
+                'description'     => 'Donation ' . $lockedDonation->transaction_reference . ' (' . ($payment['gateway_reference'] ?? 'SIM') . ')',
             ]);
 
             $case->update([
                 'collected_amount' => $newTotal,
-                'funding_status'   => $newTotal >= (float) $case->required_amount ? 'funded' : 'in_progress',
+                'funding_status'   => $isFullyFunded ? 'funded' : 'in_progress',
             ]);
+
 
             $lockedDonation->update([
                 'status'     => 'completed',
                 'donated_at' => now(),
             ]);
+            $donorUserId = Donor::whereKey($lockedDonation->donor_id)->value('user_id');
+
+            $notifications->notifyDonationCompleted(
+                $case,
+                $donorUserId,
+                (float) $lockedDonation->amount,
+                $lockedDonation->currency,
+                $isFullyFunded
+            );
 
             return response()->json($lockedDonation->fresh());
         });

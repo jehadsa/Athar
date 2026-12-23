@@ -19,6 +19,7 @@ class MedicalFacilityController extends Controller
         $data = $request->validate([
             'name'                => ['required', 'string', 'max:200'],
             'type'                => ['required', 'string', 'max:30'],
+            'specialty'           => ['nullable', 'string', 'max:150'],
             'license_number'      => ['nullable', 'string', 'max:100', 'unique:medical_facilities,license_number'],
             'city'                => ['required', 'string', 'max:100'],
             'address'             => ['required', 'string', 'max:255'],
@@ -40,6 +41,7 @@ class MedicalFacilityController extends Controller
         $data = $request->validate([
             'name'                => ['sometimes', 'string', 'max:200'],
             'type'                => ['sometimes', 'string', 'max:30'],
+            'specialty'           => ['nullable', 'string', 'max:150'],
             'license_number'      => ['nullable', 'string', 'max:100', 'unique:medical_facilities,license_number,' . $medicalFacility->id],
             'city'                => ['sometimes', 'string', 'max:100'],
             'address'             => ['sometimes', 'string', 'max:255'],
@@ -58,6 +60,10 @@ class MedicalFacilityController extends Controller
         if ($medicalFacility->medicalCases()->exists()) {
             return response()->json(['message' => 'Cannot delete a medical facility that has medical cases.'], 409);
         }
+       
+            if ($medicalFacility->users()->exists()) {
+              return response()->json(['message' => 'Cannot delete a medical facility that has users.'], 409);
+            }
 
         $medicalFacility->delete();
 
