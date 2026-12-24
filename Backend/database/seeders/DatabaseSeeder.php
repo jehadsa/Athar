@@ -2,7 +2,6 @@
 
 namespace Database\Seeders;
 
-use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
@@ -15,11 +14,24 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // User::factory(10)->create();
+      $this->call([
+            RoleSeeder::class,
+            CaseCategorySeeder::class,
 
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
-        ]);
+            // 2. المستخدمون والصلاحيات
+            AdminSeeder::class,
+            UserSeeder::class,
+            RolePermissionSeeder::class,
+
+            // 3. ملفات المستخدمين المرتبطة بـ user_id
+            PatientSeeder::class,
+            DonorSeeder::class,
+            ExpertSeeder::class,
+
+            // 4. الجهات والمرافق والربط الوسيط
+            CharitySeeder::class,
+            MedicalFacilitySeeder::class,
+     ]);
     }
+
 }

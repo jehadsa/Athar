@@ -1,18 +1,12 @@
 import {motion} from 'motion/react';
 import {FormEvent, useEffect, useState} from 'react';
 import {ATHAR_LOGO_URL, SYRIAN_GOVERNORATES} from '../data/atharData';
-import {
-  CharityCategory,
-  createCharityJoinRequest,
-  verifyCharityLogin,
-} from '../data/charityRequests';
-import {
-  createPartnerJoinRequest,
-  PartnerJoinRequest,
-  verifyPartnerLogin,
-} from '../data/partnerRequests';
+import {CharityCategory} from '../data/charityRequests';
+import {PartnerJoinRequest} from '../data/partnerRequests';
 import {LanguageToggle, useLanguage} from '../i18n/LanguageContext';
 import {AppIcon} from './AppIcon';
+
+import {login, register, submitJoinRequest} from '../api/auth';
 
 export type AuthRole = 'donor' | 'patient' | 'hospital' | 'charity' | 'admin';
 
@@ -89,6 +83,9 @@ const ROLE_CONFIG: Record<
   },
 };
 
+const EXTRA_FIELD_CLASS =
+  'w-full h-9 bg-surface-container-low/70 border border-surface-variant/80 rounded-xl px-3 font-body-md text-[12.5px] text-on-surface focus:outline-none focus:border-secondary';
+
 export function LoginPage({
   onLoginSuccess,
   onBrowseAsGuest,
@@ -118,6 +115,10 @@ export function LoginPage({
     requestCode: string;
     email: string;
   } | null>(null);
+  const [birthDate, setBirthDate] = useState('');
+  const [gender, setGender] = useState<'male' | 'female'>('male');
+  const [address, setAddress] = useState('');
+  const [submitting, setSubmitting] = useState(false);
   const [nafathWaiting, setNafathWaiting] = useState(false);
 
   useEffect(() => {
@@ -129,188 +130,82 @@ export function LoginPage({
   const effectiveRole: AuthRole = lockedRole ?? selectedRole;
   const activeRoleInfo = ROLE_CONFIG[effectiveRole];
 
-  const handleSubmit = (e: FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
+    if (submitting) return;
     setErrorMsg('');
 
-    if (effectiveRole === 'hospital') {
-      const trimmedId = identifier.trim();
-      if (authMode === 'register') {
-        if (!fullName.trim()) {
-          setErrorMsg('يرجى إدخال اسم المستشفى أو المركز الطبي.');
-          return;
-        }
-        if (!licenseNumber.trim()) {
-          setErrorMsg('يرجى إدخال رقم الترخيص الصحي الرسمي للمنشأة.');
-          return;
-        }
-        if (!phone.trim()) {
-          setErrorMsg('يرجى إدخال رقم الهاتف الرسمي للتواصل مع المنشأة.');
-          return;
-        }
-        if (!trimmedId || !trimmedId.includes('@')) {
-          setErrorMsg('يرجى إدخال بريد إلكتروني رسمي صحيح للمنشأة.');
-          return;
-        }
-        if (!password.trim() || password.length < 4) {
-          setErrorMsg('يرجى إدخال كلمة مرور لا تقل عن 4 أحرف.');
-          return;
-        }
-        const res = createPartnerJoinRequest({
-          hospitalName: fullName,
+    const email = identifier.trim();
+    const isOrg = effectiveRole === 'hospital' || effectiveRole === 'charity';
+    const isRegister = authMode === 'register';
+
+    if (!email.includes('@')) {
+      setErrorMsg('يرجى إدخال بريد إلكتروني صحيح.');
+      return;
+    }
+    if (!password || (isRegister && password.length < 8)) {
+      setErrorMsg('يرجى إدخال كلمة مرور لا تقل عن 8 أحرف.');
+      return;
+    }
+    if (isRegister && !fullName.trim()) {
+      setErrorMsg('يرجى إدخال الاسم.');
+      return;
+    }
+    if (isRegister && isOrg && (!licenseNumber.trim() || !phone.trim() || !address.trim())) {
+      setErrorMsg('يرجى إدخال رقم الترخيص والهاتف والعنوان.');
+      return;
+    }
+    if (isRegister && effectiveRole === 'patient' && (!birthDate || !address.trim())) {
+      setErrorMsg('يرجى إدخال تاريخ الميلاد والعنوان.');
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      if (isRegister && isOrg) {
+        const request = await submitJoinRequest({
+          type: effectiveRole === 'charity' ? 'charity' : 'medical_facility',
+          name: fullName.trim(),
+          license_number: licenseNumber.trim(),
           city,
-          licenseNumber,
-          tier: facilityTier,
-          phone,
-          email: trimmedId,
+          address: address.trim(),
+          phone: phone.trim(),
+          email,
           password,
+          password_confirmation: password,
         });
-        if (!res.ok) {
-          setErrorMsg(res.error);
-          return;
-        }
         setPendingSubmission({
-          type: 'hospital',
-          name: res.request.hospitalName,
-          requestCode: res.request.requestCode,
-          email: res.request.email,
+          type: effectiveRole,
+          name: fullName.trim(),
+          requestCode: String(request.id),
+          email,
         });
         setPassword('');
         return;
       }
 
-      if (!trimmedId) {
-        setErrorMsg('يرجى إدخال البريد الإلكتروني أو رمز الاعتماد أو رقم الترخيص.');
-        return;
-      }
-      if (!password.trim() || password.length < 4) {
-        setErrorMsg('يرجى إدخال كلمة مرور لا تقل عن 4 أحرف.');
-        return;
-      }
-      const res = verifyPartnerLogin(trimmedId, password);
-      if (!res.ok) {
-        setErrorMsg(res.message);
-        return;
-      }
-      onLoginSuccess({
-        name: res.partner.hospitalName,
-        identifier: res.partner.accreditationCode || res.partner.email,
-        role: 'hospital',
-        phone: res.partner.phone,
-        email: res.partner.email,
-        city: res.partner.city,
-      });
-      return;
+      const user = isRegister
+        ? await register(
+            {
+              name: fullName.trim(),
+              email,
+              phone: phone.trim() || null,
+              password,
+              password_confirmation: password,
+              role: effectiveRole,
+              ...(effectiveRole === 'patient'
+                ? {date_of_birth: birthDate, gender, city, address: address.trim()}
+                : {}),
+            },
+            rememberDevice,
+          )
+        : await login(email, password, rememberDevice);
+      onLoginSuccess(user);
+    } catch (error) {
+      setErrorMsg((error as Error).message);
+    } finally {
+      setSubmitting(false);
     }
-
-    if (effectiveRole === 'charity') {
-      const trimmedId = identifier.trim();
-      if (authMode === 'register') {
-        if (!fullName.trim()) {
-          setErrorMsg('يرجى إدخال اسم الجمعية أو المؤسسة الخيرية.');
-          return;
-        }
-        if (!licenseNumber.trim()) {
-          setErrorMsg('يرجى إدخال رقم ترخيص الجمعية الرسمي.');
-          return;
-        }
-        if (!phone.trim()) {
-          setErrorMsg('يرجى إدخال رقم الهاتف الرسمي للتواصل مع الجمعية.');
-          return;
-        }
-        if (!trimmedId || !trimmedId.includes('@')) {
-          setErrorMsg('يرجى إدخال بريد إلكتروني رسمي صحيح للجمعية.');
-          return;
-        }
-        if (!password.trim() || password.length < 4) {
-          setErrorMsg('يرجى إدخال كلمة مرور لا تقل عن 4 أحرف.');
-          return;
-        }
-        const res = createCharityJoinRequest({
-          charityName: fullName,
-          city,
-          licenseNumber,
-          category: charityCategory,
-          phone,
-          email: trimmedId,
-          password,
-        });
-        if (!res.ok) {
-          setErrorMsg(res.error);
-          return;
-        }
-        setPendingSubmission({
-          type: 'charity',
-          name: res.request.charityName,
-          requestCode: res.request.requestCode,
-          email: res.request.email,
-        });
-        setPassword('');
-        return;
-      }
-
-      if (!trimmedId) {
-        setErrorMsg('يرجى إدخال البريد الإلكتروني أو رمز الاعتماد أو رقم الترخيص.');
-        return;
-      }
-      if (!password.trim() || password.length < 4) {
-        setErrorMsg('يرجى إدخال كلمة مرور لا تقل عن 4 أحرف.');
-        return;
-      }
-      const res = verifyCharityLogin(trimmedId, password);
-      if (!res.ok) {
-        setErrorMsg(res.message);
-        return;
-      }
-      onLoginSuccess({
-        name: res.charity.charityName,
-        identifier: res.charity.accreditationCode || res.charity.email,
-        role: 'charity',
-        phone: res.charity.phone,
-        email: res.charity.email,
-        city: res.charity.city,
-      });
-      return;
-    }
-
-    if (authMode === 'register' && !fullName.trim()) {
-      setErrorMsg('يرجى إدخال الاسم الكامل لإنشاء الحساب.');
-      return;
-    }
-    if (!identifier.trim()) {
-      setErrorMsg('يرجى إدخال رقم الهوية الوطنية أو البريد الإلكتروني.');
-      return;
-    }
-    if (!password.trim() || password.length < 4) {
-      setErrorMsg('يرجى إدخال كلمة مرور لا تقل عن 4 أحرف.');
-      return;
-    }
-
-    const trimmedId = identifier.trim();
-    const isEmail = trimmedId.includes('@');
-
-    onLoginSuccess({
-      name: authMode === 'register' ? fullName.trim() : 'أحمد العتيبي',
-      identifier: trimmedId,
-      role: effectiveRole,
-      phone: phone.trim() || '0931234567',
-      email: isEmail ? trimmedId : 'donor@athar-sy.org',
-      city: authMode === 'register' ? city : 'دمشق',
-    });
-  };
-
-  const handleNafathLogin = () => {
-    setErrorMsg('');
-    setNafathWaiting(true);
-    setTimeout(() => {
-      setNafathWaiting(false);
-      onLoginSuccess({
-        name: 'عبدالرحمن الحلبي',
-        identifier: '0104829102',
-        role: effectiveRole,
-        city: 'دمشق',
-      });
-    }, 900);
   };
 
   return (
@@ -993,6 +888,39 @@ export function LoginPage({
               </div>
 
               <div className="space-y-2">
+              {authMode === 'register' && effectiveRole !== 'donor' && (
+                <div className="grid grid-cols-2 gap-2">
+                  {effectiveRole === 'patient' && (
+                    <>
+                      <input
+                        type="date"
+                        aria-label="تاريخ الميلاد"
+                        value={birthDate}
+                        onChange={(e) => setBirthDate(e.target.value)}
+                        className={EXTRA_FIELD_CLASS}
+                      />
+                      <select
+                        aria-label="الجنس"
+                        value={gender}
+                        onChange={(e) => setGender(e.target.value as 'male' | 'female')}
+                        className={EXTRA_FIELD_CLASS}
+                      >
+                        <option value="male">ذكر</option>
+                        <option value="female">أنثى</option>
+                      </select>
+                    </>
+                  )}
+                  <input
+                    type="text"
+                    aria-label="العنوان"
+                    placeholder="العنوان التفصيلي"
+                    value={address}
+                    onChange={(e) => setAddress(e.target.value)}
+                    className={`${EXTRA_FIELD_CLASS} col-span-2`}
+                  />
+                </div>
+              )}
+
               {/* Identity / Email Field */}
               <div className="space-y-0.5">
                 <div className="flex items-center justify-between">
@@ -1003,12 +931,12 @@ export function LoginPage({
                     {effectiveRole === 'hospital'
                       ? authMode === 'register'
                         ? 'البريد الإلكتروني الرسمي للمنشأة'
-                        : 'البريد الإلكتروني أو رمز الاعتماد'
+                        : 'البريد الإلكتروني'
                       : effectiveRole === 'charity'
                         ? authMode === 'register'
                           ? 'البريد الإلكتروني الرسمي للجمعية'
-                          : 'البريد الإلكتروني أو رمز الاعتماد'
-                        : 'رقم الهوية الوطنية أو البريد الإلكتروني'}
+                          : 'البريد الإلكتروني'
+                        : 'البريد الإلكتروني'}
                   </label>
                   <span className="font-label-sm text-[10px] font-semibold text-secondary bg-secondary/10 px-2 py-0.5 rounded-md">
                     إلزامي
@@ -1024,12 +952,12 @@ export function LoginPage({
                       effectiveRole === 'hospital'
                         ? authMode === 'register'
                           ? 'info@hospital-name.sy'
-                          : 'hospital@athar-sy.org أو ATH-HSP-014-SY'
+                          : 'info@hospital-name.sy'
                         : effectiveRole === 'charity'
                           ? authMode === 'register'
                             ? 'info@charity-name.sy'
-                            : 'charity@athar-sy.org أو ATH-CHR-1420-SY'
-                          : 'أدخل البريد الإلكتروني أو رقم الهوية...'
+                            : 'info@charity-name.sy'
+                          : 'name@example.com'
                     }
                     className="w-full h-9 bg-surface-container-low/70 border border-surface-variant/80 hover:border-secondary/40 rounded-xl pr-3 pl-9 font-body-md text-[12.5px] text-on-surface placeholder:text-outline-variant focus:bg-surface-container-lowest focus:border-secondary focus:outline-none focus:ring-4 focus:ring-secondary/10 transition-all"
                   />
@@ -1109,6 +1037,7 @@ export function LoginPage({
               <div className="pt-0.5 space-y-1.5">
                 <button
                   type="submit"
+                  disabled={submitting}
                   className="w-full h-10 bg-gradient-to-l from-tertiary-fixed-dim via-tertiary-fixed to-tertiary-fixed-dim hover:brightness-[0.97] active:scale-[0.99] text-on-tertiary-fixed font-title-md text-[14.5px] font-extrabold rounded-xl shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer"
                 >
                   <span>
@@ -1130,26 +1059,7 @@ export function LoginPage({
                 {(effectiveRole === 'hospital' || effectiveRole === 'charity') && (
                   <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-[11.5px] text-on-surface-variant">
                     {authMode === 'login' ? (
-                      <span>
-                        حساب تجريبي معتمد:{' '}
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setIdentifier(
-                              effectiveRole === 'charity'
-                                ? 'charity@athar-sy.org'
-                                : 'hospital@athar-sy.org',
-                            )
-                          }
-                          dir="ltr"
-                          className="font-numeral-md font-bold text-primary hover:text-secondary hover:underline cursor-pointer"
-                        >
-                          {effectiveRole === 'charity'
-                            ? 'charity@athar-sy.org'
-                            : 'hospital@athar-sy.org'}
-                        </button>{' '}
-                        (أي كلمة مرور من 4 أحرف)
-                      </span>
+                      <span>الحساب يُفعّل بعد موافقة الإدارة.</span>
                     ) : (
                       <span>يُراجع الطلب من الإدارة قبل تفعيل الحساب.</span>
                     )}

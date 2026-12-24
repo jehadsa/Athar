@@ -15,7 +15,20 @@ class CaseUpdate extends Model
         'description',
         'attachment_path',
     ];
+    protected function casts(): array
+    {
+        return [
+            'created_at' => 'datetime',
+            'updated_at' => 'datetime',
+        ];
+    }
+  public function medicalCase(): BelongsTo
+    {
+        return $this->belongsTo(MedicalCase::class);
+    }
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
 
-
-    
 }
