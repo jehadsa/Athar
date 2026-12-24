@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Models\AuditLog;
 use App\Models\CaseDocument;
 use App\Models\CasePriorityScore;
 use App\Models\CaseUpdate;
@@ -29,7 +30,10 @@ use App\Policies\MedicalFacilityPolicy;
 use App\Policies\NotificationPolicy;
 use App\Policies\PatientPolicy;
 use App\Models\CaseCategory;
+use App\Models\User;
+use App\Policies\AuditLogPolicy;
 use App\Policies\CaseCategoryPolicy;
+use App\Policies\UserPolicy;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 
@@ -55,9 +59,9 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(FinancialLedger::class, FinancialLedgerPolicy::class);
         Gate::policy(CaseUpdate::class, CaseUpdatePolicy::class);
         Gate::policy(CasePriorityScore::class, CasePriorityScorePolicy::class);
-
-
         Gate::policy(CaseCategory::class, CaseCategoryPolicy::class);
+        Gate::policy(AuditLog::class, AuditLogPolicy::class);
+        Gate::policy(User::class, UserPolicy::class);
 
     }
 }
