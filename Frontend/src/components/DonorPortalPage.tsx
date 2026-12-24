@@ -1,6 +1,7 @@
 import {AnimatePresence, motion} from 'motion/react';
 import {ChangeEvent, FormEvent, useEffect, useMemo, useRef, useState} from 'react';
 import {ATHAR_LOGO_URL, MedicalCase} from '../data/atharData';
+import {LanguageToggle, useLanguage} from '../i18n/LanguageContext';
 import {AppIcon} from './AppIcon';
 import type {DonationFlags} from './AtharModals';
 import type {AuthenticatedUser} from './LoginPage';
@@ -128,6 +129,7 @@ export function DonorPortalPage({
   onBackToHome,
   onLogout,
 }: DonorPortalPageProps) {
+  const {dir} = useLanguage();
   const [activeNav, setActiveNav] = useState<PortalNavSection>('overview');
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
@@ -515,7 +517,7 @@ export function DonorPortalPage({
   );
 
   return (
-    <div dir="rtl" className="min-h-screen bg-[#F9F9FF] text-[#111C2D]">
+    <div dir={dir} className="min-h-screen bg-[#F9F9FF] text-[#111C2D]">
       {/* Fixed Desktop Right Sidebar */}
       <aside className="hidden lg:block fixed top-0 right-0 bottom-0 w-72 bg-white border-l border-[#D8E3FB]/80 shadow-[0_1px_12px_rgba(0,61,96,0.04)] z-30">
         {renderSidebarBody()}
@@ -579,7 +581,8 @@ export function DonorPortalPage({
           </div>
         </div>
 
-        <div className="flex items-center gap-2.5 shrink-0">
+        <div className="flex items-center gap-2 shrink-0">
+          <LanguageToggle compact />
           <div className="hidden md:inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#94F2F7] text-[#002021] text-[12px] font-bold">
             <span className="w-2 h-2 rounded-full bg-[#00696D] animate-pulse" />
             <span>اتصال موثق • تحويل 100%</span>

@@ -488,6 +488,7 @@ interface UtilityModalProps {
   currentUser?: AuthenticatedUser | null;
   onUpdateUser?: (user: AuthenticatedUser) => void;
   onOpenDonorPortal?: () => void;
+  onOpenPatientPortal?: () => void;
   onLogout?: () => void;
   onGoToLogin?: () => void;
   onClose: () => void;
@@ -507,6 +508,7 @@ export function UtilityModal({
   currentUser,
   onUpdateUser,
   onOpenDonorPortal,
+  onOpenPatientPortal,
   onLogout,
   onGoToLogin,
   onClose,
@@ -826,6 +828,19 @@ export function UtilityModal({
                         >
                           <AppIcon name="dashboard" size={18} />
                           <span>فتح بوابة المتبرع ولوحة الأثر</span>
+                        </button>
+                      )}
+                      {onOpenPatientPortal && currentUser.role === 'patient' && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            onClose();
+                            onOpenPatientPortal();
+                          }}
+                          className="w-full h-11 rounded-xl bg-secondary text-on-secondary font-title-md text-[15px] font-bold hover:bg-on-secondary-container transition-colors flex items-center justify-center gap-2 cursor-pointer"
+                        >
+                          <AppIcon name="medical_services" size={18} />
+                          <span>فتح بوابة المريض ومسار العلاج</span>
                         </button>
                       )}
                       <button

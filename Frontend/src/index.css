@@ -157,3 +157,106 @@
 ::-webkit-scrollbar {
   display: none;
 }
+
+/* Seamless RTL <-> LTR mirroring across all portals & pages */
+html[dir="ltr"] {
+  font-family: "Inter", "Cairo", sans-serif;
+}
+
+html[dir="ltr"] body {
+  font-family: "Inter", "Cairo", sans-serif;
+}
+
+/* Flip fixed right desktop sidebars to left in English LTR mode */
+html[dir="ltr"] aside.fixed.right-0,
+html[dir="ltr"] aside.fixed.top-0.right-0 {
+  right: auto;
+  left: 0;
+  border-left: none;
+  border-right: 1px solid rgba(216, 227, 251, 0.75);
+}
+
+/* Flip fixed top headers offset */
+@media (min-width: 1024px) {
+  html[dir="ltr"] header.lg\:right-72 {
+    right: 0 !important;
+    left: 18rem !important;
+  }
+
+  html[dir="ltr"] main.lg\:pr-72,
+  html[dir="ltr"] div.lg\:pr-72 {
+    padding-right: 0 !important;
+    padding-left: 18rem !important;
+  }
+}
+
+/* Flip text-right tables and directional utilities cleanly in LTR */
+html[dir="ltr"] table.text-right {
+  text-align: left;
+}
+
+html[dir="ltr"] .rounded-r-lg {
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+  border-top-left-radius: 0.5rem;
+  border-bottom-left-radius: 0.5rem;
+}
+
+html[dir="ltr"] .rounded-l-lg {
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+  border-top-right-radius: 0.5rem;
+  border-bottom-right-radius: 0.5rem;
+}
+
+html[dir="ltr"] .rounded-r-xl {
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+  border-top-left-radius: 0.75rem;
+  border-bottom-left-radius: 0.75rem;
+}
+
+html[dir="ltr"] .rounded-l-xl {
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+  border-top-right-radius: 0.75rem;
+  border-bottom-right-radius: 0.75rem;
+}
+
+/* Flip popover anchor edges cleanly */
+html[dir="ltr"] .absolute.left-0.mt-2 {
+  left: auto;
+  right: 0;
+}
+
+html[dir="ltr"] .absolute.top-4.left-4 {
+  left: auto;
+  right: 1rem;
+}
+
+/* Orient RTL-rotated arrow icons forward in LTR */
+html[dir="ltr"] svg.rotate-180 {
+  transform: rotate(0deg);
+}
+
+/* Flip search icon spacing nicely in LTR */
+html[dir="ltr"] .ml-2 {
+  margin-left: 0;
+  margin-right: 0.5rem;
+}
+
+/* Flip fixed toast corner cleanly */
+html[dir="ltr"] .fixed.bottom-6.left-6 {
+  left: auto;
+  right: 1.5rem;
+}
+
+/* Flip RTL toggle switch knob cleanly when switched to LTR */
+html[dir="ltr"] button[role="switch"][aria-checked="true"] > span {
+  transform: translateX(1.5rem) !important;
+}
+
+html[dir="ltr"] button[role="switch"][aria-checked="false"] > span {
+  transform: translateX(0.25rem) !important;
+}
+

@@ -20,7 +20,7 @@ export function StickyDonationBar({
             <span className="relative inline-flex rounded-full h-3 w-3 bg-secondary" />
           </span>
           <span className="font-body-md text-body-md text-primary font-semibold">
-            {urgentCount} حالة حرجة تحتاج اكتمال تغطيتها قبل نهاية اليوم
+            {`${urgentCount} حالة حرجة تحتاج اكتمال تغطيتها قبل نهاية اليوم`}
           </span>
         </div>
 
