@@ -25,7 +25,9 @@ class UpdateMedicalFacilityRequest extends FormRequest
     {
         /** @var MedicalFacility|null $facility */
         $facility = $this->route('medical_facility');
-        $isAdmin = ($this->user()?->role ?? null) === 'admin';
+        $user = $this->user();
+        $isAdmin = ($user?->role ?? null) === 'admin'
+            || (is_object($user) && method_exists($user, 'hasRole') && $user->hasRole('admin'));
 
         return [
             'name'                => ['sometimes', 'string', 'max:200'],
@@ -40,7 +42,7 @@ class UpdateMedicalFacilityRequest extends FormRequest
             'city'                => ['sometimes', 'string', 'max:100'],
             'address'             => ['sometimes', 'string', 'max:255'],
             'phone'               => ['sometimes', 'string', 'max:30'],
-            'is_trusted'          => [$isAdmin ? 'sometimes' : 'prohibited', 'boolean'],
+            'is_trusted'          => ['prohibited'],
             'verification_status' => [
                 $isAdmin ? 'sometimes' : 'prohibited',
                 'string',
