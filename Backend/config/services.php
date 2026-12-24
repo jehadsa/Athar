@@ -2,6 +2,11 @@
 
 return [
 
+    'payments' => [
+        'currency' => env('PAYMENT_CURRENCY', 'SYP'),
+        'allow_simulated' => (bool) env('ALLOW_SIMULATED_PAYMENTS', false),
+    ],
+
     /*
     |--------------------------------------------------------------------------
     | Third Party Services

@@ -26,10 +26,11 @@ import {MedicalPartnerPortalPage} from './components/MedicalPartnerPortalPage';
 import {PartnersSection} from './components/PartnersSection';
 import {PatientPortalPage} from './components/PatientPortalPage';
 import {StickyDonationBar} from './components/StickyDonationBar';
+import {logout, restoreSession} from './api/auth';
+import {donate, fetchCases, fetchStats} from './api/cases';
 import {LanguageToggle, useLanguage} from './i18n/LanguageContext';
 import {
   ATHAR_LOGO_URL,
-  INITIAL_MEDICAL_CASES,
   MedicalCase,
   PortalRole,
   PriorityKey,
@@ -132,11 +133,13 @@ export default function App() {
   } | null>(null);
   const [pendingApplyCase, setPendingApplyCase] = useState<boolean>(false);
 
-  const [cases, setCases] = useState<MedicalCase[]>(INITIAL_MEDICAL_CASES);
+  const [cases, setCases] = useState<MedicalCase[]>([]);
+  const [casesError, setCasesError] = useState<string>('');
+  const [casesLoading, setCasesLoading] = useState<boolean>(true);
   const [donationsHistory, setDonationsHistory] = useState<DonorReceipt[]>(INITIAL_DONOR_RECEIPTS);
   const [walletBalance, setWalletBalance] = useState<number>(850000);
-  const [totalDonations, setTotalDonations] = useState<number>(4825900000);
-  const [completedSurgeries, setCompletedSurgeries] = useState<number>(1842);
+  const [totalDonations, setTotalDonations] = useState<number>(0);
+  const [completedSurgeries, setCompletedSurgeries] = useState<number>(0);
 
   const [activePortal, setActivePortal] = useState<PortalRole>(() =>
     STARTED_AS_RELOAD
@@ -169,6 +172,27 @@ export default function App() {
     'login' | 'report' | 'privacy' | 'support' | 'portal' | null
   >(null);
   const [showScrollTop, setShowScrollTop] = useState<boolean>(false);
+
+  const loadCases = useCallback(async () => {
+    try {
+      const [list, stats] = await Promise.all([fetchCases(), fetchStats()]);
+      setCases(list);
+      setTotalDonations(stats.total_donated);
+      setCompletedSurgeries(stats.funded_cases);
+      setCasesError('');
+    } catch (error) {
+      setCasesError((error as Error).message);
+    } finally {
+      setCasesLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadCases();
+    void restoreSession().then((user) => {
+      if (user) setCurrentUser((current) => current ?? user);
+    });
+  }, [loadCases]);
 
   const clearMedicalPartnerHash = useCallback(() => {
     if (window.location.hash) {
@@ -605,6 +629,7 @@ export default function App() {
   };
 
   const handleLogout = () => {
+    void logout();
     setUtilityModal(null);
     setDonateModalOpen(false);
     setApplyModalOpen(false);
@@ -719,25 +744,33 @@ export default function App() {
     setDonateModalOpen(true);
   };
 
-  const handleCompleteDonation = (
+  const handleCompleteDonation = async (
     caseId: string,
     amount: number,
     method: string,
     flags?: DonationFlags,
-  ) => {
-    setTotalDonations((prev) => prev + amount);
-    if (method === 'محفظة الأثر') {
-      setWalletBalance((prev) => Math.max(0, prev - amount));
+  ): Promise<string> => {
+    if (currentUser?.role !== 'donor') {
+      const medicalCase = cases.find((c) => c.id === caseId);
+      setDonateModalOpen(false);
+      setLoginLockedRole('donor');
+      if (medicalCase) setPendingDonation({medicalCase, amount});
+      setCurrentPage('login');
+      throw new Error('سجّل الدخول كمتبرع لإتمام التبرع.');
     }
+    if (method === 'محفظة الأثر') {
+      throw new Error('محفظة الأثر غير متاحة بعد، اختر طريقة دفع أخرى.');
+    }
+    const reference = await donate(caseId, amount, method);
+    setTotalDonations((prev) => prev + amount);
 
     const matchedCase = cases.find((c) => c.id === caseId);
     if (matchedCase) {
       const today = new Date().toISOString().slice(0, 10).replace(/-/g, '/');
-      const randomNum = Math.floor(100000 + Math.random() * 899999);
       const nextRaised = Math.min(matchedCase.target, matchedCase.raised + amount);
       const newReceipt: DonorReceipt = {
         id: `rec-${Date.now()}`,
-        receiptCode: `ATH-REC-${randomNum}`,
+        receiptCode: reference,
         caseCode: matchedCase.code,
         caseTitle: matchedCase.title,
         hospital: matchedCase.hospital,
@@ -763,6 +796,8 @@ export default function App() {
         return {...c, raised: nextRaised};
       }),
     );
+    void loadCases();
+    return reference;
   };
 
   const urgentCount = useMemo(
@@ -1090,6 +1125,11 @@ export default function App() {
             completedSurgeries={completedSurgeries}
           />
 
+          {(casesLoading || casesError || cases.length === 0) && (
+            <p role="status" className="text-center py-space-md font-body-md text-on-surface-variant">
+              {casesLoading ? 'جارٍ تحميل الحالات…' : casesError || 'لا توجد حالات منشورة حالياً.'}
+            </p>
+          )}
           <MedicalCasesSection
             cases={filteredCases}
             showAll={showAllCases}
