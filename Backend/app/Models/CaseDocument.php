@@ -13,25 +13,16 @@ class CaseDocument extends Model
         'file_path',
         'original_name',
         'mime_type',
-<<<<<<< HEAD
         'is_confidential'
-=======
-        'is_confidential',
-        'created_at',
-        'updated_at'
->>>>>>> origin/main
      ];
 
      protected $casts = [
         'is_confidential' => 'boolean',
     ];
-<<<<<<< HEAD
     public function medicalCase(): BelongsTo
     {
         return $this->belongsTo(MedicalCase::class);
     }
 
-=======
->>>>>>> origin/main
 
 }

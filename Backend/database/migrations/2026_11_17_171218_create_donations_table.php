@@ -15,11 +15,7 @@ return new class extends Migration
             $table->id();
             $table->foreignId('donor_id')->constrained('donors')->onDelete('cascade');
             $table->foreignId('medical_case_id')->constrained('medical_cases')->onDelete('cascade');
-<<<<<<< HEAD
             $table->decimal('amount', 15, 2);
-=======
-            $table->decimal('amount', 10, 2);
->>>>>>> origin/main
             $table->string('currency')->default('USD');
             $table->string('payment_method');
             $table->string('transaction_reference')->unique();

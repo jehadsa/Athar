@@ -3,10 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
-<<<<<<< HEAD
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-=======
->>>>>>> origin/main
 
 class Notification extends Model
 {
@@ -18,12 +15,7 @@ class Notification extends Model
         'message',
         'channel',
         'is_read',
-<<<<<<< HEAD
         'read_at'
-=======
-        'read_at',
-        'created_at',
->>>>>>> origin/main
     ];
     protected function casts(): array
     {
@@ -33,7 +25,6 @@ class Notification extends Model
             'created_at' => 'datetime',
         ];
     }
-<<<<<<< HEAD
     public function user():BelongsTo
     {
         return $this->belongsTo(User::class);
@@ -42,6 +33,4 @@ class Notification extends Model
     {
         return $this->belongsTo(MedicalCase::class);
     }
-=======
->>>>>>> origin/main
 }

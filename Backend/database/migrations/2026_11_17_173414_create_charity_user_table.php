@@ -25,11 +25,7 @@ return new class extends Migration
      */
     public function down(): void
     {
-<<<<<<< HEAD
         Schema::dropIfExists('charity_user');
         
-=======
-        Schema::dropIfExists('charity_users');
->>>>>>> origin/main
     }
 };

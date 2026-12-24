@@ -3,18 +3,12 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
-<<<<<<< HEAD
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Donation extends Model
 {
     public $timestamps = false;
-=======
-
-class Donation extends Model
-{
->>>>>>> origin/main
     protected $fillable = [
         'donor_id',
         'medical_case_id',
@@ -23,22 +17,17 @@ class Donation extends Model
         'payment_method',
         'transaction_reference',
         'status',
-<<<<<<< HEAD
-        'is_anonymous'
-=======
-        'isanonymous',
+        'is_anonymous',
         'donated_at',
->>>>>>> origin/main
     ];
     protected function casts(): array
     {
         return [
             'amount' => 'decimal:2',
-            'isanonymous' => 'boolean',
+            'is_anonymous' => 'boolean',
             'donated_at' => 'datetime',
         ];
     }
-<<<<<<< HEAD
     public function donor():BelongsTo
     {
         return $this->belongsTo(Donor::class);
@@ -48,6 +37,4 @@ class Donation extends Model
         return $this->belongsTo(MedicalCase::class);
     }
 
-=======
->>>>>>> origin/main
 }

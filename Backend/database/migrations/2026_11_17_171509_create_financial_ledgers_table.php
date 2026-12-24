@@ -15,13 +15,8 @@ return new class extends Migration
             $table->id();
             $table->foreignId('medical_case_id')->constrained()->onDelete('cascade');
             $table->enum('entry_type', ['credit', 'debit']);
-<<<<<<< HEAD
             $table->decimal('amount', 15, 2);
             $table->decimal('balance_after', 15, 2);
-=======
-            $table->decimal('amount', 10, 2);
-            $table->decimal('balance_after', 10, 2);
->>>>>>> origin/main
             $table->text('description')->nullable();
             $table->timestamps();
         });
