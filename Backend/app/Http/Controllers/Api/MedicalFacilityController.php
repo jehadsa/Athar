@@ -24,8 +24,8 @@ class MedicalFacilityController extends Controller
 
         $query = MedicalFacility::query()->latest('id');
         $user = $request->user();
-
-        if (($user?->role ?? null) !== 'admin') {
+         if (! $user?->hasRole('admin'))
+         {
             $facilityIds = DB::table('medical_facility_user')
                 ->where('user_id', $user?->id)
                 ->pluck('medical_facility_id');
