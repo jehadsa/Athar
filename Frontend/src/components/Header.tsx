@@ -162,10 +162,11 @@ export function Header({
           <button
             type="button"
             onClick={onToggleLang}
-            aria-label="تبديل اللغة"
+            data-no-translate="true"
+            aria-label={lang === 'ar' ? 'Switch to English' : 'التبديل إلى العربية'}
             className="px-space-sm py-space-xs rounded-xl bg-surface-container-low text-primary font-label-md text-label-md hover:bg-surface-container-high transition-colors cursor-pointer whitespace-nowrap shrink-0"
           >
-            {lang === 'ar' ? 'EN' : 'AR'}
+            {lang === 'ar' ? 'EN' : 'عربي'}
           </button>
 
           <button
