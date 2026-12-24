@@ -25,7 +25,18 @@ class CharityUserController extends Controller
 
     public function store(StoreCharityUserRequest $request, Charity $charity): JsonResponse
     {
+        Gate::authorize('addStaff', $charity);
+
         $data = $request->validated();
+
+        $alreadyLinked = DB::table('charity_user')
+            ->where('charity_id', $charity->id)
+            ->where('user_id', $data['user_id'])
+            ->exists();
+
+        if ($alreadyLinked) {
+            return response()->json(['message' => 'This user is already linked to the charity.'], 422);
+        }
 
         DB::table('charity_user')->insert([
             'charity_id' => $charity->id,
@@ -41,6 +52,8 @@ class CharityUserController extends Controller
 
     public function update(UpdateCharityUserRequest $request, Charity $charity, User $user): JsonResponse
     {
+        Gate::authorize('updateStaff', $charity);
+
         $data = $request->validated();
 
         $exists = DB::table('charity_user')

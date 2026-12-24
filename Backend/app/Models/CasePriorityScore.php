@@ -9,14 +9,15 @@ class CasePriorityScore extends Model
 {
 
     public $timestamps = false;
-    protected $fillable = [
-        'medical_case_id',
-        'severity_score',
-        'urgency_score',
-        'social_score',
-        'total_score',
-        'algorithm_version'
-    ];
+   protected $fillable = [
+    'medical_case_id',
+    'severity_score',
+    'urgency_score',
+    'social_score',
+    'total_score',
+    'algorithm_version',
+    'calculated_at',
+ ];
 
     protected $casts = [
         'total_score'   => 'decimal:2',

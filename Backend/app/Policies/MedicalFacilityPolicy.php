@@ -18,9 +18,11 @@ class MedicalFacilityPolicy
     }
 
     public function viewAny(User $user): bool
-    {
-        return $this->userPositions($user)->isNotEmpty();
-    }
+{
+    return DB::table('medical_facility_user')
+        ->where('user_id', $user->id)
+        ->exists();
+}
 
     public function view(User $user, MedicalFacility $facility): bool
     {

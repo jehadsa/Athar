@@ -17,7 +17,7 @@ class Donation extends Model
         'payment_method',
         'transaction_reference',
         'status',
-        'isanonymous'
+        'is_anonymous'
     ];
     protected function casts(): array
     {
@@ -35,5 +35,5 @@ class Donation extends Model
     {
         return $this->belongsTo(MedicalCase::class);
     }
-   
+
 }

@@ -42,6 +42,8 @@ class MedicalFacilityController extends Controller
 
     public function store(StoreMedicalFacilityRequest $request): JsonResponse
     {
+        Gate::authorize('create', MedicalFacility::class);
+
         $data = $request->validated();
 
         return response()->json(MedicalFacility::create($data), 201);
@@ -56,6 +58,8 @@ class MedicalFacilityController extends Controller
 
     public function update(UpdateMedicalFacilityRequest $request, MedicalFacility $medicalFacility): JsonResponse
     {
+        Gate::authorize('update', $medicalFacility);
+
         $data = $request->validated();
 
         $medicalFacility->update($data);
@@ -71,13 +75,12 @@ class MedicalFacilityController extends Controller
             return response()->json(['message' => 'Cannot delete a medical facility that has medical cases.'], 409);
         }
 
-            if ($medicalFacility->users()->exists()) {
-              return response()->json(['message' => 'Cannot delete a medical facility that has users.'], 409);
-            }
+        if ($medicalFacility->users()->exists()) {
+            return response()->json(['message' => 'Cannot delete a medical facility that has users.'], 409);
+        }
 
         $medicalFacility->delete();
 
         return response()->noContent();
     }
 }
-    

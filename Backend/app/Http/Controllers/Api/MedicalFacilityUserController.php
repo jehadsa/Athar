@@ -25,7 +25,18 @@ class MedicalFacilityUserController extends Controller
 
     public function store(StoreMedicalFacilityUserRequest $request, MedicalFacility $medicalFacility): JsonResponse
     {
+        Gate::authorize('addStaff', $medicalFacility);
+
         $data = $request->validated();
+
+        $alreadyLinked = DB::table('medical_facility_user')
+            ->where('medical_facility_id', $medicalFacility->id)
+            ->where('user_id', $data['user_id'])
+            ->exists();
+
+        if ($alreadyLinked) {
+            return response()->json(['message' => 'This user is already linked to the facility.'], 422);
+        }
 
         DB::table('medical_facility_user')->insert([
             'medical_facility_id' => $medicalFacility->id,
@@ -44,6 +55,8 @@ class MedicalFacilityUserController extends Controller
         MedicalFacility $medicalFacility,
         User $user
     ): JsonResponse {
+        Gate::authorize('updateStaff', $medicalFacility);
+
         $data = $request->validated();
 
         $exists = DB::table('medical_facility_user')

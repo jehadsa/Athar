@@ -17,13 +17,14 @@ class Donor extends Model
         'is_anonymous_default',
         'saved_cases',
     ];
-    protected function casts(): array
-    {
-        return [
-            'default_budget' => 'decimal:2',
-            'is_anonymous_default' => 'boolean',
-        ];
-    }
+   protected function casts(): array
+ {
+    return [
+        'default_budget'       => 'decimal:2',
+        'is_anonymous_default' => 'boolean',
+        'saved_cases'          => 'array',
+    ];
+ }
     public function user():BelongsTo
     {
         return $this->belongsTo(User::class);
