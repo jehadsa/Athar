@@ -3,7 +3,10 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+<<<<<<< HEAD
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+=======
+>>>>>>> origin/main
 
 class Expert extends Model
 {
@@ -23,9 +26,12 @@ class Expert extends Model
             'can_publish_directly' => 'boolean',
         ];
     }
+<<<<<<< HEAD
     public function user():BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
+=======
+>>>>>>> origin/main
 }

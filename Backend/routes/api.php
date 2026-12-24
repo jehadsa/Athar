@@ -1,5 +1,6 @@
 <?php
 
+<<<<<<< HEAD
 use App\Http\Controllers\Api\AuditLogController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\CaseCategoryController;
@@ -177,3 +178,11 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::delete('/{user}', [MedicalFacilityUserController::class, 'destroy'])->name('destroy');
         });
 });
+=======
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Route;
+
+Route::get('/user', function (Request $request) {
+    return $request->user();
+})->middleware('auth:sanctum');
+>>>>>>> origin/main

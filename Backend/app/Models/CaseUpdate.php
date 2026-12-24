@@ -15,6 +15,7 @@ class CaseUpdate extends Model
         'description',
         'attachment_path',
     ];
+<<<<<<< HEAD
     protected function casts(): array
     {
         return [
@@ -31,4 +32,9 @@ class CaseUpdate extends Model
         return $this->belongsTo(User::class);
     }
 
+=======
+
+
+    
+>>>>>>> origin/main
 }

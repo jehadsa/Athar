@@ -13,7 +13,11 @@ return new class extends Migration
     {
         Schema::create('case_categories', function (Blueprint $table) {
             $table->id();
+<<<<<<< HEAD
             $table->string('name', 100)->unique();
+=======
+            $table->string('name')->unique();
+>>>>>>> origin/main
             $table->text('description')->nullable();
             $table->timestamps();
         });

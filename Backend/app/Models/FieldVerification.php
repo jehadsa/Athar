@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class FieldVerification extends Model
 {
+<<<<<<< HEAD
     public $timestamps = false;
     protected $fillable = [
         'medical_case_id',
@@ -14,10 +15,22 @@ class FieldVerification extends Model
         'financial_approved',
         'notes',
         'verified_at'
+=======
+    //
+    protected $fillable = [
+        'medical_case_id',
+        'charity_id',
+        'social_score',
+        'financial_status_score',
+        'decision',
+        'notes',
+        'verified_at',
+>>>>>>> origin/main
     ];
 
 
     protected $casts = [
+<<<<<<< HEAD
         'medical_approved'=>'boolean',
         'financial_approved'=>'boolean',
         'verified_at' => 'datetime',
@@ -29,5 +42,10 @@ class FieldVerification extends Model
     }
 
 
+=======
+        'verified_at' => 'datetime',
+    ];
+
+>>>>>>> origin/main
 }
 

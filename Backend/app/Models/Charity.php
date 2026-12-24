@@ -3,8 +3,11 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+<<<<<<< HEAD
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
+=======
+>>>>>>> origin/main
 
 class Charity extends Model
 {
@@ -15,7 +18,12 @@ class Charity extends Model
         'email',
         'address',
         'license_file',
+<<<<<<< HEAD
         'verification_status'
+=======
+        'verification_status',
+        'verified_at',
+>>>>>>> origin/main
     ];
     protected function casts(): array
     {
@@ -23,6 +31,7 @@ class Charity extends Model
             'verified_at' => 'datetime',
         ];
     }
+<<<<<<< HEAD
     public function users(): BelongsToMany
     {
         return $this->belongsToMany(User::class, 'charity_user', 'charity_id', 'user_id')
@@ -35,4 +44,6 @@ class Charity extends Model
     }
 
 
+=======
+>>>>>>> origin/main
 }

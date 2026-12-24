@@ -30,7 +30,13 @@ class User extends Authenticatable
         'phone',
         'status',
         'email_verified_at',
+<<<<<<< HEAD
 
+=======
+        'created_at',
+        'updated_at',
+        'deleted_at',
+>>>>>>> origin/main
     ];
 
     /**

@@ -3,8 +3,11 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+<<<<<<< HEAD
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+=======
+>>>>>>> origin/main
 
 class Patient extends Model
 {
@@ -28,6 +31,7 @@ class Patient extends Model
             'is_anonymized' => 'boolean',
         ];
     }
+<<<<<<< HEAD
     /** ملف المستخدم نفسه، أو مرضى الحالات المرتبطة بمنشأته/جمعيته */
     public function scopeAccessibleBy($query, User $user)
     {
@@ -48,4 +52,6 @@ class Patient extends Model
     {
         return $this->hasMany(MedicalCase::class);
     }
+=======
+>>>>>>> origin/main
 }

@@ -13,6 +13,7 @@ return new class extends Migration
     {
         Schema::create('audit_logs', function (Blueprint $table) {
             $table->id();
+<<<<<<< HEAD
             $table->foreignId('user_id')->nullable()->constrained()->nullOnDelete();
             $table->string('action', 100);
             $table->string('entity_type', 100);
@@ -23,6 +24,17 @@ return new class extends Migration
             $table->timestamp('created_at')->useCurrent();
             $table->index(['entity_type', 'entity_id']);
                });
+=======
+            $table->foreignId('user_id')->constrained()->onDelete('cascade');
+            $table->string('action');
+            $table->string('entity_type');
+            $table->unsignedBigInteger('entity_id');
+            $table->jsonb('old_values')->nullable();
+            $table->jsonb('new_values')->nullable();
+            $table->ipAddress('ip_address')->nullable();
+            $table->timestamps();
+        });
+>>>>>>> origin/main
     }
 
     /**

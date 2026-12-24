@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+<<<<<<< HEAD
 use Illuminate\Database\Eloquent\Builder;
 
 use Illuminate\Database\Eloquent\Model;
@@ -30,10 +31,17 @@ class MedicalCase extends Model
     ];
         
     public const SYSTEM_FUNDING_STATUSES = ['in_progress', 'funded'];
+=======
+use Illuminate\Database\Eloquent\Model;
+
+class MedicalCase extends Model
+{
+>>>>>>> origin/main
     protected $fillable = [
         'case_number',
         'title',
         'description',
+<<<<<<< HEAD
         'diagnosis',
         'treatment_type',
         'case_category_id',
@@ -41,12 +49,22 @@ class MedicalCase extends Model
         'source_type',
         'charity_id',
         'medical_facility_id',
+=======
+        'treatment_type',
+        'case_category_id',
+        'patient_id',
+        'user_id',
+        'source_type',
+        'charity_id',
+        'partner_id',
+>>>>>>> origin/main
         'required_amount',
         'collected_amount',
         'verification_status',
         'funding_status',
         'rejection_reason',
         'deadline',
+<<<<<<< HEAD
         'published_at'
     ];
     protected function casts(): array
@@ -143,4 +161,10 @@ class MedicalCase extends Model
     {
         return $this->belongsTo(Patient::class);
     }
+=======
+        'published_at',
+        'created_at',
+        'updated_at',
+    ];
+>>>>>>> origin/main
 }

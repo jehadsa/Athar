@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+<<<<<<< HEAD
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class CaseCategory extends Model
@@ -21,5 +22,14 @@ class CaseCategory extends Model
     {
         return $this->hasMany(Donor::class);
     }
+=======
+
+class CaseCategory extends Model
+{
+    protected $fillable = [
+        'name',
+        'description',
+    ];
+>>>>>>> origin/main
 }
 
