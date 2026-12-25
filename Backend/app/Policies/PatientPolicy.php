@@ -22,11 +22,7 @@ class PatientPolicy
 
     public function view(User $user, Patient $patient): bool
     {
-        if ($this->isPrivileged($user)) {
-            return true;
-        }
-
-        return (int) $patient->user_id === (int) $user->id;
+        return Patient::accessibleBy($user)->whereKey($patient->id)->exists();
     }
 
     public function create(User $user): bool
@@ -36,15 +32,12 @@ class PatientPolicy
 
     public function update(User $user, Patient $patient): bool
     {
-        if ($this->isPrivileged($user)) {
-            return true;
-        }
-
-        return (int) $patient->user_id === (int) $user->id;
+        return Patient::accessibleBy($user)->whereKey($patient->id)->exists();
     }
 
     public function delete(User $user, Patient $patient): bool
     {
-        return $user->hasRole('admin') || $user->charities()->exists();
+        return $user->hasRole('admin')
+            || ($user->charities()->exists() && $this->view($user, $patient));
     }
 }

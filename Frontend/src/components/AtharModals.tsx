@@ -21,7 +21,7 @@ interface DonationModalProps {
     amount: number,
     method: string,
     flags?: DonationFlags,
-  ) => void;
+  ) => Promise<string>;
 }
 
 export function DonationModal({
@@ -46,6 +46,7 @@ export function DonationModal({
   const [donorPhone, setDonorPhone] = useState<string>('');
   const [receiptCode, setReceiptCode] = useState<string | null>(null);
   const [paymentError, setPaymentError] = useState<string>('');
+  const [submitting, setSubmitting] = useState<boolean>(false);
 
   useEffect(() => {
     if (isOpen) {
@@ -66,9 +67,13 @@ export function DonationModal({
   const finalAmount = customAmount ? Number(customAmount) : amount;
   const presets = currentCase?.presets || [50000, 100000, 500000];
 
-  const handleSubmit = (e: FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    if (!currentCase || !finalAmount || finalAmount <= 0) return;
+    if (submitting || !currentCase || !finalAmount || finalAmount <= 0) return;
+    if (finalAmount > currentCase.target - currentCase.raised) {
+      setPaymentError('المبلغ أكبر من المتبقي لاكتمال الحالة.');
+      return;
+    }
     if (
       paymentMethod === 'محفظة الأثر' &&
       typeof walletBalance === 'number' &&
@@ -80,9 +85,16 @@ export function DonationModal({
       return;
     }
     setPaymentError('');
-    onCompleteDonation(currentCase.id, finalAmount, paymentMethod, {isSadaqah, isZakat});
-    const randomNum = Math.floor(100000 + Math.random() * 899999);
-    setReceiptCode(`ATH-REC-${randomNum}`);
+    setSubmitting(true);
+    try {
+      setReceiptCode(
+        await onCompleteDonation(currentCase.id, finalAmount, paymentMethod, {isSadaqah, isZakat}),
+      );
+    } catch (error) {
+      setPaymentError((error as Error).message);
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -488,6 +500,7 @@ interface UtilityModalProps {
   currentUser?: AuthenticatedUser | null;
   onUpdateUser?: (user: AuthenticatedUser) => void;
   onOpenDonorPortal?: () => void;
+  onOpenPatientPortal?: () => void;
   onLogout?: () => void;
   onGoToLogin?: () => void;
   onClose: () => void;
@@ -507,6 +520,7 @@ export function UtilityModal({
   currentUser,
   onUpdateUser,
   onOpenDonorPortal,
+  onOpenPatientPortal,
   onLogout,
   onGoToLogin,
   onClose,
@@ -828,6 +842,19 @@ export function UtilityModal({
                           <span>فتح بوابة المتبرع ولوحة الأثر</span>
                         </button>
                       )}
+                      {onOpenPatientPortal && currentUser.role === 'patient' && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            onClose();
+                            onOpenPatientPortal();
+                          }}
+                          className="w-full h-11 rounded-xl bg-secondary text-on-secondary font-title-md text-[15px] font-bold hover:bg-on-secondary-container transition-colors flex items-center justify-center gap-2 cursor-pointer"
+                        >
+                          <AppIcon name="medical_services" size={18} />
+                          <span>فتح بوابة المريض ومسار العلاج</span>
+                        </button>
+                      )}
                       <button
                         type="button"
                         onClick={onClose}
@@ -894,32 +921,6 @@ export function UtilityModal({
                         فتح صفحة تسجيل الدخول الموحد
                       </button>
                     )}
-                    <form
-                      onSubmit={(e) => {
-                        e.preventDefault();
-                        if (nationalId.trim()) setLoginSent(true);
-                      }}
-                      className="space-y-space-sm pt-2 border-t border-surface-container"
-                    >
-                      <label className="font-label-sm text-label-sm text-on-surface-variant block">
-                        أو التحقق السريع عبر الرقم الوطني السوري
-                      </label>
-                      <input
-                        required
-                        type="text"
-                        maxLength={11}
-                        value={nationalId}
-                        onChange={(e) => setNationalId(e.target.value)}
-                        placeholder="010XXXXXXXX"
-                        className="w-full bg-surface-container-low rounded-xl px-space-sm py-space-sm font-numeral-md text-body-md text-on-surface focus:outline-none focus:ring-2 focus:ring-secondary/40"
-                      />
-                      <button
-                        type="submit"
-                        className="w-full h-11 rounded-xl bg-primary text-on-primary font-title-md text-title-md hover:bg-primary-container transition-colors cursor-pointer"
-                      >
-                        متابعة التحقق
-                      </button>
-                    </form>
                   </div>
                 )}
               </>

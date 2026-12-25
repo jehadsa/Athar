@@ -53,7 +53,7 @@ export function PartnersSection({onFilterByRegion}: PartnersSectionProps) {
               onChange={(e) => setSelectedCharityId(e.target.value)}
               className="bg-surface-container-lowest border border-surface-variant/80 rounded-xl px-space-sm py-space-xs font-body-sm text-body-sm text-primary font-semibold focus:outline-none focus:ring-2 focus:ring-secondary/30 cursor-pointer"
             >
-              <option value="all">جميع الجمعيات ({CHARITY_PARTNERS.length})</option>
+              <option value="all">{`جميع الجمعيات (${CHARITY_PARTNERS.length})`}</option>
               {CHARITY_PARTNERS.map((charity) => (
                 <option key={charity.id} value={charity.id}>
                   {charity.name}
@@ -98,7 +98,7 @@ export function PartnersSection({onFilterByRegion}: PartnersSectionProps) {
                     </div>
                   </div>
                   <span className="bg-secondary-fixed/60 text-on-secondary-fixed font-numeral-md text-[12px] font-bold px-2.5 py-1 rounded-full whitespace-nowrap shrink-0">
-                    {charity.casesCount} حالة
+                    {`${charity.casesCount} حالة`}
                   </span>
                 </div>
 
@@ -112,7 +112,7 @@ export function PartnersSection({onFilterByRegion}: PartnersSectionProps) {
                 <div className="space-y-2">
                   <p className="font-label-sm text-label-sm text-secondary font-bold flex items-center gap-1.5">
                     <AppIcon name="local_hospital" size={15} />
-                    <span>المشافي المتعاملة مع الجمعية ({charity.hospitals.length}):</span>
+                    <span>{`المشافي المتعاملة مع الجمعية (${charity.hospitals.length}):`}</span>
                   </p>
                   <ul className="space-y-2">
                     {charity.hospitals.map((hospital) => (
@@ -143,7 +143,7 @@ export function PartnersSection({onFilterByRegion}: PartnersSectionProps) {
                 onClick={() => onFilterByRegion(charity.region)}
                 className="w-full py-space-sm rounded-xl bg-surface-container hover:bg-primary hover:text-on-primary text-primary font-label-md text-label-md font-bold transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
               >
-                <span>استعراض حالات {charity.governorate}</span>
+                <span>{`استعراض حالات ${charity.governorate}`}</span>
                 <AppIcon name="arrow_right_alt" size={16} className="rotate-180" />
               </button>
             </motion.article>

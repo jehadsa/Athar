@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
+
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -55,6 +57,43 @@ class MedicalCase extends Model
             'deadline' => 'date',
             'published_at' => 'datetime',
         ];
+    }
+
+    /** أدمن أو خبير موثّق: يرى كل الحالات */
+    public static function seesAll(User $user): bool
+    {
+        return $user->hasRole('admin')
+            || $user->expert()->where('verification_status', 'verified')->exists();
+    }
+
+    /** الحالات المرتبطة بالمستخدم: مريضها أو منشأتها أو جمعيتها */
+    public function scopeRelatedTo(Builder $query, User $user): Builder
+    {
+        if (static::seesAll($user)) {
+            return $query;
+        }
+
+        return $query->where(fn (Builder $q) => $q
+            ->whereHas('patient', fn ($p) => $p->where('user_id', $user->id))
+            ->orWhereIn('medical_facility_id', $user->medicalFacilities()->pluck('medical_facilities.id'))
+            ->orWhereIn('charity_id', $user->charities()->pluck('charities.id')));
+    }
+
+    /** المنشورة + المرتبطة بالمستخدم */
+    public function scopeVisibleTo(Builder $query, User $user): Builder
+    {
+        if (static::seesAll($user)) {
+            return $query;
+        }
+
+        return $query->where(fn (Builder $q) => $q
+            ->whereNotNull('published_at')
+            ->orWhere(fn (Builder $r) => $r->relatedTo($user)));
+    }
+
+    public function isRelatedTo(User $user): bool
+    {
+        return static::query()->whereKey($this->getKey())->relatedTo($user)->exists();
     }
 
     public function caseCategory():BelongsTo

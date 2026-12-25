@@ -33,9 +33,9 @@ class Donor extends Model
     {
         return $this->hasMany(Donation::class);
     }
-    public function caseCategories():BelongsTo
+    public function caseCategory():BelongsTo
     {
-        return $this->belongsTo(CaseCategory::class, 'donor_case_category', 'donor_id', 'case_category_id');
+        return $this->belongsTo(CaseCategory::class, 'case_category_id');
     }
 
 }

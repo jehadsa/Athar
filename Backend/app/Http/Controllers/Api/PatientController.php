@@ -30,11 +30,7 @@ class PatientController extends Controller
         ]);
 
         $user = $request->user();
-        $query = Patient::query()->latest('id');
-
-        if (! $this->isPrivilegedPatientUser($user)) {
-            $query->where('user_id', $user->id);
-        }
+        $query = Patient::query()->latest('id')->accessibleBy($request->user());
 
         if (isset($validated['per_page'])) {
             return response()->json($query->paginate($validated['per_page']));

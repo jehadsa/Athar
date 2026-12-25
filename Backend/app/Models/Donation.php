@@ -17,13 +17,14 @@ class Donation extends Model
         'payment_method',
         'transaction_reference',
         'status',
-        'is_anonymous'
+        'is_anonymous',
+        'donated_at',
     ];
     protected function casts(): array
     {
         return [
             'amount' => 'decimal:2',
-            'isanonymous' => 'boolean',
+            'is_anonymous' => 'boolean',
             'donated_at' => 'datetime',
         ];
     }

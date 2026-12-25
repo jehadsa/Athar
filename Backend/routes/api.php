@@ -22,6 +22,8 @@ use App\Http\Controllers\Api\PermissionController;
 use App\Http\Controllers\Api\RoleController;
 use App\Http\Controllers\Api\RolePermissionController;
 use App\Http\Controllers\Api\UserController;
+use App\Http\Controllers\Api\JoinRequestController;
+use App\Http\Controllers\Api\PublicController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -29,15 +31,24 @@ use Illuminate\Support\Facades\Route;
 | مسارات المصادقة العامة
 |--------------------------------------------------------------------------
 */
+Route::prefix('public')->middleware('throttle:60,1,public')->group(function () {
+    Route::get('cases', [PublicController::class, 'cases']);
+    Route::get('cases/{id}', [PublicController::class, 'showCase'])->whereNumber('id');
+    Route::get('stats', [PublicController::class, 'stats']);
+    Route::get('medical-facilities', [PublicController::class, 'facilities']);
+    Route::get('charities', [PublicController::class, 'charities']);
+});
+Route::post('join-requests', [JoinRequestController::class, 'store'])->middleware('throttle:6,1,join');
+
 $registerAuthRoutes = function (): void {
     Route::post('/register', [AuthController::class, 'register']);
     Route::post('/login', [AuthController::class, 'login']);
 };
 
-Route::prefix('auth')->middleware('throttle:6,1')->group($registerAuthRoutes);
+Route::prefix('auth')->middleware('throttle:6,1,auth')->group($registerAuthRoutes);
 
 // توافقية مع المسارات القديمة إن كان الفرونت يستخدمها مباشرة
-Route::middleware('throttle:6,1')->group($registerAuthRoutes);
+Route::middleware('throttle:6,1,auth')->group($registerAuthRoutes);
 
 /*
 |--------------------------------------------------------------------------
@@ -59,6 +70,10 @@ Route::middleware('auth:sanctum')->group(function () {
     |--------------------------------------------------------------------------
     */
     Route::middleware('role:admin')->group(function () {
+        Route::get('join-requests', [JoinRequestController::class, 'index']);
+        Route::post('join-requests/{joinRequest}/approve', [JoinRequestController::class, 'approve']);
+        Route::post('join-requests/{joinRequest}/reject', [JoinRequestController::class, 'reject']);
+
         // سجلات التدقيق
         Route::apiResource('audit-logs', AuditLogController::class)
             ->only(['index', 'show'])

@@ -14,7 +14,7 @@ class MedicalCasePolicy
 
     public function view(User $user, MedicalCase $medicalCase): bool
     {
-        return true;
+        return $medicalCase->published_at !== null || $medicalCase->isRelatedTo($user);
     }
 
     public function create(User $user): bool
@@ -32,6 +32,10 @@ class MedicalCasePolicy
     {
         if ($user->hasRole('admin')) {
             return true;
+        }
+
+        if (! in_array($medicalCase->verification_status, ['pending', 'needs_revision'], true)) {
+            return false;
         }
 
         if ($medicalCase->patient_id && $user->patient?->id === $medicalCase->patient_id) {
@@ -64,6 +68,12 @@ class MedicalCasePolicy
         }
 
         return false;
+    }
+
+    public function changeFundingStatus(User $user, MedicalCase $medicalCase): bool
+    {
+        return $user->hasRole('admin')
+            || ($medicalCase->charity_id && $this->belongsToCharity($user, $medicalCase->charity_id));
     }
 
     public function delete(User $user, MedicalCase $medicalCase): bool

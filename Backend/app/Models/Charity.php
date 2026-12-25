@@ -15,7 +15,8 @@ class Charity extends Model
         'email',
         'address',
         'license_file',
-        'verification_status'
+        'verification_status',
+        'verified_at'
     ];
     protected function casts(): array
     {

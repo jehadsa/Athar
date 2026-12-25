@@ -15,7 +15,7 @@ class FieldVerificationPolicy
 
     public function view(User $user, FieldVerification $fieldVerification): bool
     {
-        return true;
+        return (bool) $fieldVerification->medicalCase?->isRelatedTo($user);
     }
 
     public function create(User $user, ?MedicalCase $case = null): bool

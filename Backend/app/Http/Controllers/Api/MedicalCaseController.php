@@ -28,6 +28,7 @@ class MedicalCaseController extends Controller
 
         return response()->json(
             MedicalCase::with('caseCategory')
+                ->visibleTo($request->user())
                 ->latest('id')
                 ->paginate($validated['per_page'] ?? 15)
         );
@@ -119,6 +120,8 @@ class MedicalCaseController extends Controller
         MedicalCase $medicalCase,
         NotificationService $notifications
     ): JsonResponse {
+        Gate::authorize('changeVerificationStatus', $medicalCase);
+
         $data    = $request->validated();
         $current = $medicalCase->verification_status ?? 'pending';
         $target  = $data['status'];
@@ -179,6 +182,8 @@ class MedicalCaseController extends Controller
         UpdateMedicalCaseStatusRequest $request,
         MedicalCase $medicalCase
     ): JsonResponse {
+        Gate::authorize('changeFundingStatus', $medicalCase);
+
         $data    = $request->validated();
         $current = $medicalCase->funding_status ?? 'pending';
         $target  = $data['status'];

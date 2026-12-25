@@ -12,6 +12,18 @@ class StoreMedicalCaseRequest extends FormRequest
         return $this->user()?->can('create', MedicalCase::class) ?? false;
     }
 
+    protected function prepareForValidation(): void
+    {
+        $user = $this->user();
+
+        // المريض لا يرسل patient_id: يؤخذ من حسابه
+        if ($user && ! $user->hasRole('admin')
+            && ! $user->medicalFacilities()->exists() && ! $user->charities()->exists()
+            && $user->patient) {
+            $this->merge(['patient_id' => $user->patient->id, 'source_type' => 'patient', 'charity_id' => null]);
+        }
+    }
+
     public function rules(): array
     {
         return [

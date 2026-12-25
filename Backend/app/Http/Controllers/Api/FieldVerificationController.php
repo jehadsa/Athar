@@ -24,7 +24,8 @@ class FieldVerificationController extends Controller
             'per_page'        => ['nullable', 'integer', 'min:1', 'max:100'],
         ]);
 
-        $query = FieldVerification::query()->latest('id');
+        $query = FieldVerification::query()->latest('id')
+            ->whereHas('medicalCase', fn ($q) => $q->relatedTo($request->user()));
 
         if (array_key_exists('medical_case_id', $validated) && $validated['medical_case_id'] !== null) {
             $query->where('medical_case_id', $validated['medical_case_id']);

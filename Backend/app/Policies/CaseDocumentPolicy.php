@@ -21,16 +21,7 @@ class CaseDocumentPolicy
             return false;
         }
 
-        if ($this->isPrivileged($user)) {
-            return true;
-        }
-
-        $patientId = $user->patient?->id;
-        if ($patientId !== null && (int) $case->patient_id === (int) $patientId) {
-            return true;
-        }
-
-        return $user->expert()->exists();
+        return $case->isRelatedTo($user);
     }
 
     public function viewAny(User $user): bool
@@ -58,12 +49,13 @@ class CaseDocumentPolicy
             return true;
         }
 
-        return $this->isPrivileged($user) || $user->expert()->exists();
+        return $this->canAccessCase($user, $caseDocument->medicalCase)
+            && ($this->isPrivileged($user) || $user->expert()->exists());
     }
 
     public function delete(User $user, CaseDocument $caseDocument): bool
     {
-        return $user->hasRole('admin') || $this->isPrivileged($user);
+        return $this->canAccessCase($user, $caseDocument->medicalCase) && $this->isPrivileged($user);
     }
 
     public function download(User $user, CaseDocument $caseDocument): bool

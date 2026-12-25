@@ -15,11 +15,6 @@ class UpdateMedicalCaseRequest extends FormRequest
         if (! $medicalCase || ! $this->user()?->can('update', $medicalCase)) {
             return false;
         }
-
-        if ($this->has('verification_status')) {
-            return $this->user()->can('changeVerificationStatus', $medicalCase);
-        }
-
         return true;
     }
 
@@ -33,8 +28,6 @@ class UpdateMedicalCaseRequest extends FormRequest
             'case_category_id'    => ['sometimes', 'integer', 'exists:case_categories,id'],
             'required_amount'     => ['sometimes', 'numeric', 'min:1', 'max:99999999.99'],
             'deadline'            => ['nullable', 'date', 'after:today'],
-            'verification_status' => ['sometimes', 'in:pending,verified,rejected'],
-            'rejection_reason'    => ['nullable', 'string', 'max:500'],
         ];
     }
 }

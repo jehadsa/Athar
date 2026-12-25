@@ -54,6 +54,8 @@ class CaseDocumentController extends Controller
             });
         }
 
+        $query->whereHas('medicalCase', fn ($q) => $q->relatedTo($request->user()));
+
         if (array_key_exists('medical_case_id', $validated) && $validated['medical_case_id'] !== null) {
             $query->where('medical_case_id', $validated['medical_case_id']);
         }
@@ -80,7 +82,7 @@ class CaseDocumentController extends Controller
         $patientId = $user->patient?->id;
         $isOwner = $patientId !== null && (int) $case->patient_id === (int) $patientId;
 
-        if (! $this->isPrivilegedDocumentUser($user) && ! $isOwner) {
+        if (! $case->isRelatedTo($user)) {
             return response()->json(['message' => 'Forbidden.'], 403);
         }
 

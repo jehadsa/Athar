@@ -36,18 +36,12 @@ class DonationController extends Controller
         $user = $request->user();
         $query = Donation::query()->latest('id');
 
-        if (! $this->isPrivilegedDonationUser($user)) {
-            $donorId = $user->donor?->id;
-
-            if (! $donorId) {
-                return response()->json([
-                    'data'  => [],
-                    'total' => 0,
-                ]);
-            }
-
-            $query->where('donor_id', $donorId);
-        } elseif (array_key_exists('donor_id', $validated) && $validated['donor_id'] !== null) {
+        if (! $user->hasRole('admin')) {
+            $query->where(fn ($q) => $q
+                ->where('donor_id', $user->donor?->id ?? 0)
+                ->orWhereHas('medicalCase', fn ($c) => $c->whereIn('charity_id', $user->charities()->pluck('charities.id'))));
+        }
+        if (! empty($validated['donor_id'])) {
             $query->where('donor_id', $validated['donor_id']);
         }
 
@@ -85,7 +79,7 @@ class DonationController extends Controller
 
         $donor = Donor::findOrFail($data['donor_id']);
 
-        $data['currency']     = strtoupper($data['currency'] ?? 'USD');
+        $data['currency']     = strtoupper($data['currency'] ?? config('services.payments.currency'));
         $data['is_anonymous'] = $data['is_anonymous'] ?? $donor->is_anonymous_default;
         $data['status']       = 'pending';
 

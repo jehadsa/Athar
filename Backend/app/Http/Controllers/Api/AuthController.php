@@ -2,6 +2,9 @@
 
 namespace App\Http\Controllers\Api;
 
+use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\DB;
+
 use App\Http\Controllers\Controller;
 use App\Models\Role;
 use App\Models\User;
@@ -19,19 +22,33 @@ class AuthController extends Controller
             'phone'    => ['nullable', 'string', 'max:30'],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
             'role'     => ['required', 'in:patient,donor'],
+            'date_of_birth' => ['required_if:role,patient', 'date', 'before:today'],
+            'gender'        => ['required_if:role,patient', 'in:male,female'],
+            'city'          => ['required_if:role,patient', 'string', 'max:100'],
+            'address'       => ['required_if:role,patient', 'string', 'max:255'],
         ]);
 
         $email = strtolower(trim($data['email']));
         $role = Role::where('name', $data['role'])->firstOrFail();
 
-        $user = User::create([
-            'role_id'  => $role->id,
-            'name'     => $data['name'],
-            'email'    => $email,
-            'phone'    => $data['phone'] ?? null,
-            'password' => $data['password'],
-            'status'   => 'active',
-        ]);
+        $user = DB::transaction(function () use ($data, $email, $role) {
+            $user = User::create([
+                'role_id'  => $role->id,
+                'name'     => $data['name'],
+                'email'    => $email,
+                'phone'    => $data['phone'] ?? null,
+                'password' => $data['password'],
+                'status'   => 'active',
+            ]);
+
+            if ($data['role'] === 'patient') {
+                $user->patient()->create(Arr::only($data, ['date_of_birth', 'gender', 'city', 'address']));
+            } else {
+                $user->donor()->create();
+            }
+
+            return $user;
+        });
 
         return response()->json([
             'user'  => $user->load('role'),

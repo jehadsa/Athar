@@ -2,6 +2,8 @@
 
 namespace App\Http\Requests\Api;
 
+use Illuminate\Validation\Rule;
+
 use App\Models\Donation;
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -37,7 +39,7 @@ class StoreDonationRequest extends FormRequest
             'donor_id'              => [$isPrivileged ? 'required' : 'nullable', 'integer', 'exists:donors,id'],
             'medical_case_id'       => ['required', 'integer', 'exists:medical_cases,id'],
             'amount'                => ['required', 'numeric', 'min:1', 'max:9999999999999.99'],
-            'currency'              => ['sometimes', 'string', 'size:3'],
+            'currency'              => ['sometimes', 'string', Rule::in([config('services.payments.currency')])],
             'payment_method'        => ['required', 'string', 'max:50'],
             'transaction_reference' => ['required', 'string', 'max:100', 'unique:donations,transaction_reference'],
             'is_anonymous'          => ['sometimes', 'boolean'],

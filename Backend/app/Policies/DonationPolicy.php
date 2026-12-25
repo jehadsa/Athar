@@ -16,7 +16,7 @@ class DonationPolicy
 
     public function view(User $user, Donation $donation): bool
     {
-        if ($user->hasRole('admin') || $user->charities()->exists()) {
+        if ($user->hasRole('admin') || $this->ownsCaseCharity($user, $donation)) {
             return true;
         }
 
@@ -34,6 +34,19 @@ class DonationPolicy
 
     public function complete(User $user, Donation $donation): bool
     {
-        return $user->hasRole('admin') || $user->charities()->exists();
+        if ($user->hasRole('admin') || $this->ownsCaseCharity($user, $donation)) {
+            return true;
+        }
+
+        // للتطوير فقط: المتبرع يؤكد تبرعه عبر بوابة الدفع التجريبية
+        return config('services.payments.allow_simulated')
+            && $user->donor?->id === (int) $donation->donor_id;
+    }
+
+    private function ownsCaseCharity(User $user, Donation $donation): bool
+    {
+        $charityId = $donation->medicalCase?->charity_id;
+
+        return $charityId && $user->charities()->where('charities.id', $charityId)->exists();
     }
 }

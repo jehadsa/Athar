@@ -146,14 +146,14 @@ export function MedicalCasesSection({
                     </div>
                   </div>
 
-                  <div className="p-space-lg flex-1 flex flex-col justify-between">
+                  <div className="p-space-md sm:p-space-lg flex-1 flex flex-col justify-between">
                     <div>
                       <div className="flex items-center justify-between text-on-surface-variant font-label-sm text-label-sm mb-space-xs gap-space-xs">
                         <span className="flex items-center gap-1 truncate">
                           <AppIcon name="location_on" size={15} className="text-secondary" />
                           <span className="truncate">{item.hospital}</span>
                         </span>
-                        <span className="font-numeral-md text-numeral-md text-outline shrink-0">
+                        <span className="font-numeral-md text-[13.5px] font-semibold text-outline shrink-0">
                           {item.code}
                         </span>
                       </div>
@@ -167,20 +167,28 @@ export function MedicalCasesSection({
 
                     {/* Financial Bar & Donation Module */}
                     <div className="space-y-space-sm pt-space-xs bg-surface-container-low/50 p-space-sm rounded-xl">
-                      <div className="flex justify-between items-baseline font-body-sm text-body-sm">
-                        <div>
-                          <span className="text-on-surface-variant">تم جمع: </span>
-                          <span className="font-numeral-md text-numeral-md text-primary font-bold">
-                            {item.raised.toLocaleString('en-US')}
+                      <div className="grid grid-cols-2 gap-2 items-end">
+                        <div className="min-w-0">
+                          <span className="block font-body-sm text-[11px] text-on-surface-variant leading-tight">
+                            تم جمع
                           </span>
-                          <span className="text-on-surface-variant"> ل.س</span>
+                          <span className="font-numeral-md text-[14px] sm:text-[14.5px] text-primary font-bold tabular-nums whitespace-nowrap">
+                            {item.raised.toLocaleString('en-US')}{' '}
+                            <span className="text-[11px] font-medium text-on-surface-variant">
+                              ل.س
+                            </span>
+                          </span>
                         </div>
-                        <div>
-                          <span className="text-on-surface-variant">الهدف: </span>
-                          <span className="font-numeral-md text-numeral-md text-on-surface font-semibold">
-                            {item.target.toLocaleString('en-US')}
+                        <div className="min-w-0 text-left">
+                          <span className="block font-body-sm text-[11px] text-on-surface-variant leading-tight">
+                            الهدف
                           </span>
-                          <span className="text-on-surface-variant"> ل.س</span>
+                          <span className="font-numeral-md text-[14px] sm:text-[14.5px] text-on-surface font-semibold tabular-nums whitespace-nowrap">
+                            {item.target.toLocaleString('en-US')}{' '}
+                            <span className="text-[11px] font-medium text-on-surface-variant">
+                              ل.س
+                            </span>
+                          </span>
                         </div>
                       </div>
 
@@ -198,7 +206,7 @@ export function MedicalCasesSection({
                         />
                       </div>
 
-                      <div className="flex justify-between items-center font-label-sm text-label-sm">
+                      <div className="flex flex-wrap justify-between items-center gap-x-2 gap-y-0.5 font-label-sm text-label-sm">
                         <span
                           className={`font-bold ${
                             isCompleted
@@ -216,7 +224,7 @@ export function MedicalCasesSection({
                                 ? `متبقي: ${remaining.toLocaleString('en-US')} ل.س لاكتمال الكفالة`
                                 : `متبقي: ${remaining.toLocaleString('en-US')} ل.س`}
                         </span>
-                        <span className="font-numeral-md text-numeral-md text-primary font-bold">
+                        <span className="font-numeral-md text-[15px] text-primary font-bold shrink-0">
                           {percentage}%
                         </span>
                       </div>
@@ -231,13 +239,22 @@ export function MedicalCasesSection({
                               type="button"
                               disabled={isCompleted}
                               onClick={() => handleSelectPreset(item.id, preset)}
-                              className={`py-space-xs rounded-lg font-numeral-md text-numeral-md font-bold transition-colors cursor-pointer disabled:opacity-50 ${
+                              className={`py-2 px-1 rounded-lg font-numeral-md font-bold transition-colors cursor-pointer disabled:opacity-50 flex flex-col items-center justify-center leading-tight min-w-0 ${
                                 isSelected
                                   ? 'bg-secondary text-on-secondary shadow-xs'
                                   : 'bg-surface-container-lowest hover:bg-secondary-fixed/40 text-primary'
                               }`}
                             >
-                              {preset.toLocaleString('en-US')} ل.س
+                              <span className="text-[12.5px] sm:text-[13px] tabular-nums">
+                                {preset.toLocaleString('en-US')}
+                              </span>
+                              <span
+                                className={`text-[10px] font-semibold mt-0.5 ${
+                                  isSelected ? 'text-on-secondary/90' : 'text-on-surface-variant'
+                                }`}
+                              >
+                                ل.س
+                              </span>
                             </button>
                           );
                         })}
