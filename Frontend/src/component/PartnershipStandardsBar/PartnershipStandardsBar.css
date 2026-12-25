@@ -1,0 +1,74 @@
+/* PartnershipStandardsBar.css */
+.standards-bar {
+  background: var(--surface-low, #f0f3ff);
+  border: 1px solid var(--surface-container, #e7eeff);
+  border-radius: 14px;
+  padding: 16px 20px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  box-shadow: 0 2px 8px rgba(0, 61, 96, 0.04);
+}
+
+.standards-bar__right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.standards-bar__icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--surface-card, #ffffff);
+  border: 1px solid var(--border, #d8e3fb);
+  color: var(--color-primary, #003d60);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.standards-bar__title {
+  margin: 0;
+  font-size: 13px;
+  line-height: 20px;
+  font-weight: 700;
+  color: var(--color-primary, #003d60);
+}
+
+.standards-bar__desc {
+  margin: 2px 0 0;
+  font-size: 11px;
+  line-height: 16px;
+  color: var(--text-muted, #72787f);
+}
+
+.standards-bar__pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.standards-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--surface-card, #ffffff);
+  border: 1px solid var(--border, #d8e3fb);
+  color: var(--color-primary, #003d60);
+  font-size: 11px;
+  line-height: 16px;
+  font-weight: 700;
+  padding: 6px 12px;
+  border-radius: 999px;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.standards-pill:hover {
+  background: var(--color-secondary-container, #94f2f7);
+  border-color: rgba(0, 105, 109, 0.25);
+  color: var(--color-on-secondary-fixed, #002021);
+}

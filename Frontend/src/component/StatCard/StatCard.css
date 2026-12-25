@@ -1,0 +1,89 @@
+/* StatCard.css */
+.stat-card {
+  background: var(--surface-card, #ffffff);
+  border: 1px solid var(--surface-container, #e7eeff);
+  border-radius: 16px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+  box-shadow: 0 2px 10px rgba(0, 61, 96, 0.05);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.stat-card:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(0, 61, 96, 0.08);
+}
+
+.stat-card__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.stat-card__title {
+  font-size: 12px;
+  line-height: 18px;
+  font-weight: 600;
+  color: var(--text-muted, #72787f);
+}
+
+.stat-card__icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.stat-card__icon--emerald {
+  background: var(--color-secondary-container, #94f2f7);
+  color: var(--color-secondary, #00696d);
+}
+
+.stat-card__icon--amber {
+  background: var(--color-tertiary-fixed, #ffdea1);
+  color: var(--color-on-tertiary-fixed, #261900);
+}
+
+.stat-card__icon--sky {
+  background: var(--color-primary-fixed, #cde5ff);
+  color: var(--color-primary-container, #20547a);
+}
+
+.stat-card__icon--teal {
+  background: var(--surface-low, #f0f3ff);
+  color: var(--color-primary, #003d60);
+}
+
+.stat-card__value {
+  font-family: var(--numeral, "Inter", "Cairo", sans-serif);
+  font-variant-numeric: tabular-nums;
+  font-size: 20px;
+  line-height: 28px;
+  font-weight: 700;
+  color: var(--text-h, #111c2d);
+}
+
+.stat-card__badge {
+  display: inline-block;
+  margin-top: 6px;
+  font-size: 11px;
+  line-height: 16px;
+  font-weight: 700;
+  background: var(--color-secondary-container, #94f2f7);
+  color: var(--color-on-secondary-fixed, #002021);
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.stat-card__sub {
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--text-muted, #72787f);
+  margin: 6px 0 0;
+}

@@ -1,0 +1,209 @@
+/* HospitalHeaderCard.css */
+.hospital-header {
+  background: var(--surface-card, #ffffff);
+  border: 1px solid var(--surface-container, #e7eeff);
+  border-radius: 16px;
+  padding: 20px;
+  box-shadow: 0 2px 10px rgba(0, 61, 96, 0.05);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.hospital-header__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.hospital-header__identity {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  flex: 1;
+  min-width: 240px;
+}
+
+.hospital-header__logo {
+  position: relative;
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  background: var(--surface-low, #f0f3ff);
+  color: var(--color-primary, #003d60);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.hospital-header__verified-dot {
+  position: absolute;
+  bottom: -4px;
+  left: -4px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--color-secondary, #00696d);
+  color: var(--surface-card, #ffffff);
+  border: 2px solid var(--surface-card, #ffffff);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.hospital-header__title {
+  margin: 0;
+  font-size: 20px;
+  line-height: 30px;
+  font-weight: 700;
+  color: var(--text-h, #111c2d);
+}
+
+.hospital-header__badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.hospital-header__badge {
+  font-size: 11px;
+  line-height: 16px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+.hospital-header__badge--teal {
+  background: var(--color-secondary-container, #94f2f7);
+  color: var(--color-on-secondary-fixed, #002021);
+}
+
+.hospital-header__badge--slate {
+  background: var(--surface-container, #e7eeff);
+  color: var(--text, #41474e);
+}
+
+.hospital-header__meta {
+  font-size: 12px;
+  line-height: 20px;
+  color: var(--text, #41474e);
+  margin-top: 6px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.hospital-header__sync {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  line-height: 16px;
+  font-weight: 700;
+  color: var(--color-secondary, #00696d);
+  margin-top: 6px;
+}
+
+.hospital-header__sync-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--color-secondary, #00696d);
+}
+
+.hospital-header__actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: flex-end;
+}
+
+.hospital-header__btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: flex-end;
+}
+
+.hospital-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  border: none;
+  border-radius: 12px;
+  padding: 9px 14px;
+  font-size: 12px;
+  line-height: 18px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.hospital-btn:hover {
+  transform: translateY(-1px);
+}
+
+.hospital-btn--gold {
+  background: var(--color-tertiary-fixed, #ffdea1);
+  color: var(--color-on-tertiary-fixed, #261900);
+  font-size: 13px;
+  font-weight: 700;
+  padding: 10px 18px;
+}
+
+.hospital-btn--gold:hover {
+  background: #f2bf50;
+}
+
+.hospital-btn--dark {
+  background: var(--color-primary, #003d60);
+  color: var(--surface-card, #ffffff);
+}
+
+.hospital-btn--dark:hover {
+  background: var(--color-primary-container, #20547a);
+}
+
+.hospital-btn--soft {
+  background: var(--surface-container, #e7eeff);
+  color: var(--color-primary, #003d60);
+}
+
+.hospital-btn--soft:hover {
+  background: var(--surface-container-high, #dee8ff);
+}
+
+.hospital-header__notice {
+  background: var(--surface-low, #f0f3ff);
+  border: 1px solid var(--surface-container, #e7eeff);
+  border-radius: 12px;
+  padding: 12px 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  line-height: 20px;
+  color: var(--text, #41474e);
+}
+
+.hospital-header__notice-text {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.hospital-header__settlement {
+  font-size: 11px;
+  line-height: 16px;
+  font-weight: 700;
+  color: var(--color-primary, #003d60);
+  white-space: nowrap;
+}

@@ -1,0 +1,97 @@
+/* SocialAssessmentPanel.css */
+.assessment-panel {
+  background: var(--surface-card, #ffffff);
+  border: 1px solid var(--surface-container, #e7eeff);
+  border-radius: 16px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-shadow: 0 2px 10px rgba(0, 61, 96, 0.05);
+}
+
+.assessment-panel__title {
+  margin: 0;
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 700;
+  color: var(--color-primary, #003d60);
+}
+
+.assessment-panel__metric {
+  background: var(--surface-low, #f0f3ff);
+  border: 1px solid var(--surface-container, #e7eeff);
+  border-radius: 12px;
+  padding: 12px;
+}
+
+.assessment-panel__metric-top {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  line-height: 18px;
+  font-weight: 700;
+  color: var(--color-primary, #003d60);
+  margin-bottom: 6px;
+  font-variant-numeric: tabular-nums;
+}
+
+.assessment-panel__bar {
+  height: 8px;
+  background: var(--surface-container-high, #dee8ff);
+  border-radius: 999px;
+  overflow: hidden;
+  margin-bottom: 6px;
+}
+
+.assessment-panel__fill {
+  height: 100%;
+  background: var(--color-secondary, #00696d);
+  border-radius: 999px;
+  transition: width 0.3s ease;
+}
+
+.assessment-panel__index {
+  background: var(--color-secondary-container, #94f2f7);
+  border: 1px solid rgba(0, 105, 109, 0.25);
+  border-radius: 14px;
+  padding: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--color-on-secondary-fixed, #002021);
+}
+
+.assessment-panel__grade {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  border: 3px solid var(--color-secondary, #00696d);
+  background: var(--surface-card, #ffffff);
+  color: var(--color-secondary, #00696d);
+  font-family: var(--numeral, "Inter", "Cairo", sans-serif);
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.assessment-panel__btn {
+  width: 100%;
+  background: var(--color-primary, #003d60);
+  color: var(--surface-card, #ffffff);
+  border: none;
+  border-radius: 12px;
+  padding: 11px;
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.assessment-panel__btn:hover {
+  background: var(--color-primary-container, #20547a);
+  transform: translateY(-1px);
+}

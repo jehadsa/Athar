@@ -1,0 +1,136 @@
+/* SmartVoucherCard.css */
+.voucher-card {
+  background: var(--color-primary, #003d60);
+  color: var(--surface-card, #ffffff);
+  border-radius: 18px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: 100%;
+  box-shadow: 0 8px 20px rgba(0, 61, 96, 0.16);
+}
+
+.voucher-card__header {
+  padding: 20px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.voucher-card__title {
+  margin: 0;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 700;
+}
+
+.voucher-card__sub {
+  margin: 2px 0 0;
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--color-secondary-container, #94f2f7);
+}
+
+.voucher-card__tag {
+  font-size: 11px;
+  line-height: 16px;
+  font-weight: 600;
+  background: rgba(148, 242, 247, 0.2);
+  color: var(--color-secondary-container, #94f2f7);
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+.voucher-card__body {
+  padding: 20px;
+}
+
+.voucher-card__qr-box {
+  background: var(--surface-card, #ffffff);
+  color: var(--text-h, #111c2d);
+  border-radius: 16px;
+  padding: 18px;
+  text-align: center;
+}
+
+.voucher-card__qr-frame {
+  width: 136px;
+  height: 136px;
+  margin: 0 auto 12px;
+  background: var(--surface-low, #f0f3ff);
+  border: 1px solid var(--surface-container, #e7eeff);
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.voucher-card__code {
+  font-family: var(--numeral, "Inter", "Cairo", monospace);
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--color-primary, #003d60);
+  margin: 4px 0 10px;
+}
+
+.voucher-card__alert {
+  background: var(--color-tertiary-fixed, #ffdea1);
+  border: 1px solid rgba(242, 191, 80, 0.55);
+  color: var(--color-on-tertiary-fixed, #261900);
+  font-size: 11px;
+  line-height: 16px;
+  font-weight: 500;
+  padding: 8px 10px;
+  border-radius: 10px;
+  display: flex;
+  gap: 6px;
+  text-align: right;
+}
+
+.voucher-card__meta {
+  padding: 0 20px 12px;
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.voucher-card__row {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.voucher-card__row:last-child {
+  border-bottom: none;
+}
+
+.voucher-card__footer {
+  padding: 0 20px 20px;
+}
+
+.voucher-card__btn {
+  width: 100%;
+  background: var(--color-tertiary-fixed, #ffdea1);
+  color: var(--color-on-tertiary-fixed, #261900);
+  font-weight: 700;
+  font-size: 13px;
+  line-height: 18px;
+  padding: 12px;
+  border: none;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.voucher-card__btn:hover {
+  background: #f2bf50;
+  transform: translateY(-1px);
+}

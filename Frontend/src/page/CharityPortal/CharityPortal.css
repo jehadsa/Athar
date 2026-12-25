@@ -1,0 +1,66 @@
+/* CharityPortalPage.css */
+.charity-page {
+  min-height: 100vh;
+  background: var(--surface, #f8f9ff);
+  display: flex;
+  color: var(--text, #41474e);
+}
+
+.charity-page__main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.charity-page__content {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  max-width: 1440px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.charity-page__stats {
+  display: grid;
+  grid-template-columns: repeat(1, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.charity-page__grid {
+  display: grid;
+  grid-template-columns: repeat(1, minmax(0, 1fr));
+  gap: 20px;
+  align-items: start;
+}
+
+.charity-page__col {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+
+@media (min-width: 640px) {
+  .charity-page__stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .charity-page__content {
+    padding: 24px;
+  }
+}
+
+@media (min-width: 1280px) {
+  .charity-page__stats {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .charity-page__grid {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  }
+}

@@ -1,0 +1,196 @@
+/* FinancialSettlementPanel.css */
+.settlement-panel {
+  background: var(--surface-card, #ffffff);
+  border: 1px solid var(--surface-container, #e7eeff);
+  border-radius: 16px;
+  padding: 20px;
+  box-shadow: 0 2px 10px rgba(0, 61, 96, 0.05);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.settlement-panel__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.settlement-panel__title {
+  margin: 0;
+  font-size: 18px;
+  line-height: 28px;
+  font-weight: 700;
+  color: var(--color-primary, #003d60);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.settlement-panel__subtitle {
+  margin: 4px 0 0;
+  font-size: 12px;
+  line-height: 20px;
+  color: var(--text-muted, #72787f);
+}
+
+.settlement-panel__iban {
+  background: var(--color-secondary-container, #94f2f7);
+  color: var(--color-on-secondary-fixed, #002021);
+  font-size: 11px;
+  line-height: 16px;
+  font-weight: 700;
+  padding: 6px 12px;
+  border-radius: 999px;
+}
+
+.settlement-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.settlement-item {
+  background: var(--surface-low, #f0f3ff);
+  border: 1px solid var(--surface-container, #e7eeff);
+  border-radius: 14px;
+  padding: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.settlement-item:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(0, 61, 96, 0.05);
+}
+
+.settlement-item__right {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  flex: 1;
+  min-width: 220px;
+}
+
+.settlement-item__icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.settlement-item__icon--teal {
+  background: var(--color-primary, #003d60);
+  color: var(--surface-card, #ffffff);
+}
+
+.settlement-item__icon--amber {
+  background: var(--color-tertiary-fixed, #ffdea1);
+  color: var(--color-on-tertiary-fixed, #261900);
+}
+
+.settlement-item__icon--slate {
+  background: var(--color-primary-fixed, #cde5ff);
+  color: var(--color-primary, #003d60);
+}
+
+.settlement-item__title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.settlement-item__title {
+  font-size: 13px;
+  line-height: 20px;
+  font-weight: 700;
+  color: var(--text-h, #111c2d);
+}
+
+.settlement-item__badge {
+  font-size: 11px;
+  line-height: 16px;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 6px;
+}
+
+.settlement-item__badge--teal {
+  background: var(--color-secondary-container, #94f2f7);
+  color: var(--color-on-secondary-fixed, #002021);
+}
+
+.settlement-item__badge--amber {
+  background: var(--color-tertiary-fixed, #ffdea1);
+  color: var(--color-on-tertiary-fixed, #261900);
+}
+
+.settlement-item__badge--slate {
+  background: var(--color-primary-fixed, #cde5ff);
+  color: var(--color-primary, #003d60);
+}
+
+.settlement-item__desc {
+  margin: 4px 0 0;
+  font-size: 11px;
+  color: var(--text-muted, #72787f);
+  line-height: 18px;
+}
+
+.settlement-item__left {
+  text-align: left;
+}
+
+.settlement-item__amount {
+  font-family: var(--numeral, "Inter", "Cairo", sans-serif);
+  font-variant-numeric: tabular-nums;
+  font-size: 18px;
+  line-height: 24px;
+  font-weight: 700;
+  color: var(--color-primary, #003d60);
+}
+
+.settlement-item__note {
+  font-size: 11px;
+  line-height: 16px;
+  color: var(--color-secondary, #00696d);
+  font-weight: 700;
+  margin-top: 3px;
+}
+
+.settlement-panel__footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11px;
+  line-height: 16px;
+  color: var(--text-muted, #72787f);
+  padding-top: 6px;
+}
+
+.settlement-panel__archive-btn {
+  background: transparent;
+  border: none;
+  color: var(--color-primary, #003d60);
+  font-size: 11px;
+  line-height: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.settlement-panel__archive-btn:hover {
+  color: var(--color-secondary, #00696d);
+}

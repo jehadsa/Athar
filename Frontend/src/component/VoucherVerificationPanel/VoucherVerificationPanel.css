@@ -1,0 +1,438 @@
+/* VoucherVerificationPanel.css */
+.voucher-panel {
+  background: var(--surface-card, #ffffff);
+  border: 1px solid var(--surface-container, #e7eeff);
+  border-radius: 16px;
+  padding: 20px;
+  box-shadow: 0 2px 10px rgba(0, 61, 96, 0.05);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.voucher-panel__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.voucher-panel__title {
+  margin: 0;
+  font-size: 18px;
+  line-height: 28px;
+  font-weight: 700;
+  color: var(--color-primary, #003d60);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.voucher-panel__subtitle {
+  margin: 4px 0 0;
+  font-size: 12px;
+  line-height: 20px;
+  color: var(--text-muted, #72787f);
+}
+
+.voucher-panel__enc {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  line-height: 16px;
+  font-weight: 700;
+  color: var(--color-primary-container, #20547a);
+  background: var(--surface-low, #f0f3ff);
+  border: 1px solid var(--border, #d8e3fb);
+  padding: 6px 12px;
+  border-radius: 999px;
+}
+
+.voucher-panel__grid {
+  display: grid;
+  grid-template-columns: repeat(1, minmax(0, 1fr));
+  gap: 18px;
+  align-items: stretch;
+}
+
+.voucher-scanner {
+  background: var(--surface-low, #f0f3ff);
+  border: 1px solid var(--surface-container, #e7eeff);
+  border-radius: 16px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.voucher-scanner__label {
+  font-size: 12px;
+  line-height: 18px;
+  font-weight: 700;
+  color: var(--text, #41474e);
+}
+
+.voucher-scanner__input-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--surface-card, #ffffff);
+  border: 1px solid var(--border, #d8e3fb);
+  border-radius: 10px;
+  padding: 5px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.voucher-scanner__input-row:focus-within {
+  border-color: var(--color-secondary, #00696d);
+  box-shadow: 0 0 0 2px rgba(0, 105, 109, 0.16);
+}
+
+.voucher-scanner__input {
+  flex: 1;
+  border: none;
+  outline: none;
+  font-family: var(--numeral, "Inter", "Cairo", sans-serif);
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+  line-height: 20px;
+  font-weight: 700;
+  color: var(--text-h, #111c2d);
+  padding: 6px 8px;
+  background: transparent;
+}
+
+.voucher-scanner__btn {
+  background: var(--color-primary, #003d60);
+  color: var(--surface-card, #ffffff);
+  border: none;
+  border-radius: 8px;
+  padding: 8px 16px;
+  font-size: 12px;
+  line-height: 18px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.voucher-scanner__btn:hover {
+  background: var(--color-primary-container, #20547a);
+  transform: translateY(-1px);
+}
+
+.voucher-scanner__qr-box {
+  background: var(--surface-card, #ffffff);
+  border: 2px dashed var(--outline-variant, #c1c7cf);
+  border-radius: 14px;
+  padding: 26px 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  color: var(--color-primary, #003d60);
+  text-align: center;
+}
+
+.voucher-scanner__qr-frame {
+  position: relative;
+  width: 112px;
+  height: 112px;
+  border: 3px solid var(--color-secondary, #00696d);
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.voucher-scanner__qr-line {
+  position: absolute;
+  left: -10px;
+  right: -10px;
+  top: 50%;
+  height: 2px;
+  background: var(--color-secondary, #00696d);
+  box-shadow: 0 0 8px rgba(0, 105, 109, 0.55);
+}
+
+.voucher-scanner__hint {
+  margin: 0;
+  font-size: 11px;
+  line-height: 16px;
+  color: var(--text-muted, #72787f);
+}
+
+.voucher-scanner__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: auto;
+}
+
+.voucher-scanner__cam-btn {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: var(--color-primary-fixed, #cde5ff);
+  color: var(--color-primary, #003d60);
+  border: none;
+  border-radius: 10px;
+  padding: 11px;
+  font-size: 12px;
+  line-height: 18px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.voucher-scanner__cam-btn:hover {
+  background: var(--surface-container-high, #dee8ff);
+  transform: translateY(-1px);
+}
+
+.voucher-scanner__history-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  border: none;
+  background: var(--color-primary-fixed, #cde5ff);
+  color: var(--color-primary, #003d60);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.voucher-scanner__history-btn:hover {
+  background: var(--surface-container-high, #dee8ff);
+  transform: translateY(-1px);
+}
+
+.voucher-result {
+  background: var(--surface-low, #f0f3ff);
+  border: 1px solid var(--surface-container, #e7eeff);
+  border-radius: 16px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.voucher-result__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.voucher-result__patient {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.voucher-result__check {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--color-secondary-container, #94f2f7);
+  color: var(--color-secondary, #00696d);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.voucher-result__valid {
+  font-size: 11px;
+  line-height: 16px;
+  font-weight: 700;
+  color: var(--color-secondary, #00696d);
+}
+
+.voucher-result__name {
+  margin: 2px 0 0;
+  font-size: 18px;
+  line-height: 26px;
+  font-weight: 700;
+  color: var(--text-h, #111c2d);
+}
+
+.voucher-result__code {
+  text-align: left;
+}
+
+.voucher-result__pill {
+  display: inline-block;
+  font-family: var(--numeral, "Inter", "Cairo", monospace);
+  font-variant-numeric: tabular-nums;
+  background: var(--color-secondary-container, #94f2f7);
+  color: var(--color-on-secondary-fixed, #002021);
+  font-size: 11px;
+  line-height: 16px;
+  font-weight: 800;
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+.voucher-result__ref {
+  font-family: var(--numeral, "Inter", "Cairo", monospace);
+  font-variant-numeric: tabular-nums;
+  font-size: 11px;
+  line-height: 16px;
+  color: var(--text-muted, #72787f);
+  margin-top: 3px;
+}
+
+.voucher-result__info-grid {
+  display: grid;
+  grid-template-columns: repeat(1, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.voucher-info-box {
+  background: var(--surface-container, #e7eeff);
+  border: 1px solid var(--border, #d8e3fb);
+  border-radius: 12px;
+  padding: 12px;
+}
+
+.voucher-info-box__label {
+  font-size: 11px;
+  line-height: 16px;
+  color: var(--text, #41474e);
+  margin-bottom: 4px;
+}
+
+.voucher-info-box__value {
+  font-size: 15px;
+  line-height: 22px;
+  font-weight: 700;
+  color: var(--color-primary, #003d60);
+}
+
+.voucher-info-box__value--teal {
+  font-family: var(--numeral, "Inter", "Cairo", sans-serif);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-secondary, #00696d);
+  font-size: 18px;
+  line-height: 24px;
+  font-weight: 800;
+}
+
+.voucher-breakdown {
+  background: var(--surface-container, #e7eeff);
+  border: 1px solid var(--border, #d8e3fb);
+  border-radius: 14px;
+  padding: 12px;
+}
+
+.voucher-breakdown__head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  line-height: 18px;
+  font-weight: 700;
+  color: var(--color-primary, #003d60);
+  margin-bottom: 10px;
+}
+
+.voucher-breakdown__escrow {
+  color: var(--color-secondary, #00696d);
+  font-size: 11px;
+}
+
+.voucher-breakdown__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.voucher-breakdown__item {
+  background: var(--surface-card, #ffffff);
+  border: 1px solid var(--surface-container, #e7eeff);
+  border-radius: 10px;
+  padding: 9px;
+  text-align: center;
+}
+
+.voucher-breakdown__name {
+  font-size: 11px;
+  line-height: 16px;
+  color: var(--text-muted, #72787f);
+  margin-bottom: 3px;
+}
+
+.voucher-breakdown__amount {
+  font-family: var(--numeral, "Inter", "Cairo", sans-serif);
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+  line-height: 18px;
+  font-weight: 700;
+  color: var(--color-primary, #003d60);
+}
+
+.voucher-result__footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: auto;
+}
+
+.voucher-result__note {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  line-height: 16px;
+  color: var(--text, #41474e);
+  max-width: 240px;
+}
+
+.voucher-result__confirm-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--color-tertiary-fixed, #ffdea1);
+  color: var(--color-on-tertiary-fixed, #261900);
+  border: none;
+  border-radius: 12px;
+  padding: 12px 20px;
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 3px 10px rgba(242, 191, 80, 0.28);
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.voucher-result__confirm-btn:hover {
+  background: #f2bf50;
+  transform: translateY(-1px);
+}
+
+@media (min-width: 640px) {
+  .voucher-result__info-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .voucher-breakdown__grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .voucher-panel__grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+  }
+}

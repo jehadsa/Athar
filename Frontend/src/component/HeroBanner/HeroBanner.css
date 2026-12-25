@@ -1,0 +1,118 @@
+/* HeroBanner.css */
+.hero-banner {
+  background: var(--surface-card, #ffffff);
+  border: 1px solid var(--surface-container, #e7eeff);
+  border-radius: 16px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  box-shadow: 0 2px 10px rgba(0, 61, 96, 0.05);
+}
+
+.hero-banner__profile {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.hero-banner__avatar {
+  width: 60px;
+  height: 60px;
+  border-radius: 16px;
+  background: var(--color-primary, #003d60);
+  color: var(--surface-card, #ffffff);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 4px 12px rgba(0, 61, 96, 0.14);
+}
+
+.hero-banner__title {
+  font-size: 24px;
+  line-height: 36px;
+  font-weight: 700;
+  color: var(--text-h, #111c2d);
+  margin: 0 0 6px;
+}
+
+.hero-banner__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  line-height: 18px;
+  font-weight: 600;
+  background: var(--color-secondary-container, #94f2f7);
+  color: var(--color-on-secondary-fixed, #002021);
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+.hero-banner__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: 8px;
+  font-size: 12px;
+  line-height: 20px;
+  color: var(--text-muted, #72787f);
+}
+
+.hero-banner__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.hero-banner__btn-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--color-tertiary-fixed, #ffdea1);
+  color: var(--color-on-tertiary-fixed, #261900);
+  font-weight: 700;
+  font-size: 13px;
+  line-height: 18px;
+  padding: 12px 18px;
+  border-radius: 12px;
+  border: none;
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.hero-banner__btn-primary:hover {
+  background: #f2bf50;
+  transform: translateY(-1px);
+}
+
+.hero-banner__btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--surface-low, #f0f3ff);
+  color: var(--color-primary, #003d60);
+  border: 1px solid var(--border, #d8e3fb);
+  font-weight: 600;
+  font-size: 13px;
+  line-height: 18px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  border: none;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.hero-banner__btn-secondary:hover {
+  background: var(--surface-container, #e7eeff);
+}
+
+@media (min-width: 1024px) {
+  .hero-banner {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding: 24px;
+  }
+}
