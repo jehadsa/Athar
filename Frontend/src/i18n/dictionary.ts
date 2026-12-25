@@ -351,6 +351,8 @@ export const EXACT_AR_TO_EN: Record<string, string> = {
   'طلب انضمام جمعية خيرية': 'Charity Join Request',
   'تسجيل الدخول الموحد': 'Unified Sign In',
   'طلب انضمام': 'Join Request',
+  'تسجيل دخول الأدمن': 'Admin sign in',
+  'سجّل الدخول بحساب الأدمن لعرض طلبات الانضمام.': 'Sign in with an admin account to view join requests.',
   'بانتظار موافقة الإدارة': 'Pending Admin Approval',
   'رقم الطلب:': 'Request ID:',
   'الاسم الثلاثي': 'Full Name',

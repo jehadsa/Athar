@@ -2,16 +2,12 @@ import {AnimatePresence, motion} from 'motion/react';
 import {useEffect, useMemo, useRef, useState} from 'react';
 import {ATHAR_LOGO_URL} from '../data/atharData';
 import {
-  CharityJoinRequest,
-  loadCharityRequests,
-  updateCharityRequestStatus,
-} from '../data/charityRequests';
-import {
-  loadPartnerRequests,
-  PartnerJoinRequest,
-  PartnerRequestStatus,
-  updatePartnerRequestStatus,
-} from '../data/partnerRequests';
+  approveJoinRequest,
+  fetchJoinRequests,
+  JoinRequestRow,
+  rejectJoinRequest,
+} from '../api/joinRequests';
+import {PartnerRequestStatus} from '../data/partnerRequests';
 import {LanguageToggle, useLanguage} from '../i18n/LanguageContext';
 import {AppIcon} from './AppIcon';
 
@@ -71,6 +67,7 @@ interface AuditEntry {
 }
 
 interface AdminDashboardPageProps {
+  onLoginRequired: () => void;
   onOpenMedicalPartner: () => void;
   onOpenCharityPortal?: () => void;
   onBackToHome: () => void;
@@ -247,41 +244,20 @@ const INTEGRATIONS = [
   },
 ];
 
-function normalizeHospital(item: PartnerJoinRequest): NormalizedRequestItem {
+function normalizeRequest(item: JoinRequestRow): NormalizedRequestItem {
+  const isCharity = item.type === 'charity';
   return {
-    id: item.id,
-    entityType: 'hospitals',
-    requestCode: item.requestCode,
-    name: item.hospitalName,
+    id: String(item.id),
+    entityType: isCharity ? 'charities' : 'hospitals',
+    requestCode: `REQ-${isCharity ? 'CHR' : 'HSP'}-${item.id}`,
+    name: item.name,
     city: item.city,
-    licenseNumber: item.licenseNumber,
-    categoryLabel: item.tier,
+    licenseNumber: item.license_number,
+    categoryLabel: isCharity ? 'جمعية خيرية' : 'منشأة طبية',
     phone: item.phone,
     email: item.email,
-    submittedAt: item.submittedAt,
+    submittedAt: item.created_at.slice(0, 10).replace(/-/g, '/'),
     status: item.status,
-    reviewedAt: item.reviewedAt,
-    accreditationCode: item.accreditationCode,
-    rejectionReason: item.rejectionReason,
-  };
-}
-
-function normalizeCharity(item: CharityJoinRequest): NormalizedRequestItem {
-  return {
-    id: item.id,
-    entityType: 'charities',
-    requestCode: item.requestCode,
-    name: item.charityName,
-    city: item.city,
-    licenseNumber: item.licenseNumber,
-    categoryLabel: item.category,
-    phone: item.phone,
-    email: item.email,
-    submittedAt: item.submittedAt,
-    status: item.status,
-    reviewedAt: item.reviewedAt,
-    accreditationCode: item.accreditationCode,
-    rejectionReason: item.rejectionReason,
   };
 }
 
@@ -301,6 +277,7 @@ export function AdminDashboardPage({
   onOpenCharityPortal,
   onBackToHome,
   onOpenSupport,
+  onLoginRequired,
 }: AdminDashboardPageProps) {
   const {dir} = useLanguage();
   const [activeNav, setActiveNav] = useState<AdminNavSection>('overview');
@@ -309,11 +286,16 @@ export function AdminDashboardPage({
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [seenAlertCount, setSeenAlertCount] = useState(0);
 
-  const [hospitalRequests, setHospitalRequests] = useState<PartnerJoinRequest[]>(() =>
-    loadPartnerRequests(),
+  const [joinRequests, setJoinRequests] = useState<JoinRequestRow[]>([]);
+  const [requestsError, setRequestsError] = useState('');
+  const [needsLogin, setNeedsLogin] = useState(false);
+  const hospitalRequests = useMemo(
+    () => joinRequests.filter((r) => r.type === 'medical_facility'),
+    [joinRequests],
   );
-  const [charityRequests, setCharityRequests] = useState<CharityJoinRequest[]>(() =>
-    loadCharityRequests(),
+  const charityRequests = useMemo(
+    () => joinRequests.filter((r) => r.type === 'charity'),
+    [joinRequests],
   );
   const [filterTab, setFilterTab] = useState<FilterTab>('all');
   const [searchTerm, setSearchTerm] = useState('');
@@ -362,20 +344,26 @@ export function AdminDashboardPage({
     ]);
   };
 
+  const loadRequests = async () => {
+    try {
+      setJoinRequests(await fetchJoinRequests());
+      setRequestsError('');
+      setNeedsLogin(false);
+      return true;
+    } catch (error) {
+      const status = (error as {status?: number}).status;
+      const denied = status === 401 || status === 403;
+      setNeedsLogin(denied);
+      setRequestsError(
+        denied ? 'سجّل الدخول بحساب الأدمن لعرض طلبات الانضمام.' : (error as Error).message,
+      );
+      return false;
+    }
+  };
+
   useEffect(() => {
-    const syncHospitals = () => setHospitalRequests(loadPartnerRequests());
-    const syncCharities = () => setCharityRequests(loadCharityRequests());
-    const syncAll = () => {
-      syncHospitals();
-      syncCharities();
-    };
-    window.addEventListener('storage', syncAll);
-    window.addEventListener('athar-partner-requests-updated', syncHospitals);
-    window.addEventListener('athar-charity-requests-updated', syncCharities);
+    void loadRequests();
     return () => {
-      window.removeEventListener('storage', syncAll);
-      window.removeEventListener('athar-partner-requests-updated', syncHospitals);
-      window.removeEventListener('athar-charity-requests-updated', syncCharities);
       if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
     };
   }, []);
@@ -402,11 +390,11 @@ export function AdminDashboardPage({
   const activeStats = isHospitalView ? hospitalStats : charityStats;
 
   const allNormalizedHospitals = useMemo(
-    () => hospitalRequests.map(normalizeHospital),
+    () => hospitalRequests.map(normalizeRequest),
     [hospitalRequests],
   );
   const allNormalizedCharities = useMemo(
-    () => charityRequests.map(normalizeCharity),
+    () => charityRequests.map(normalizeRequest),
     [charityRequests],
   );
 
@@ -466,57 +454,41 @@ export function AdminDashboardPage({
     setSeenAlertCount((prev) => (totalAlerts < prev ? totalAlerts : prev));
   }, [totalAlerts]);
 
-  const handleApprove = (item: NormalizedRequestItem) => {
-    if (item.entityType === 'hospitals') {
-      const next = updatePartnerRequestStatus(item.id, 'approved');
-      setHospitalRequests(next);
-      const updated = next.find((r) => r.id === item.id);
-      if (selectedRequest?.id === item.id && updated) {
-        setSelectedRequest(normalizeHospital(updated));
-      }
-      pushAudit({
-        category: 'approval',
-        title: `اعتماد شريك طبي جديد: ${item.name}`,
-        detail: `تم تفعيل دخول المنشأة عبر #/MedicalPartner وإصدار رمز الاعتماد الرسمي (${updated?.accreditationCode || 'ATH-HSP-SY'}).`,
-        actor: 'مدير النظام',
-        tone: 'teal',
-      });
-      showToast(`تم قبول واعتماد "${item.name}" وتفعيل حساب الشريك الطبي`);
-    } else {
-      const next = updateCharityRequestStatus(item.id, 'approved');
-      setCharityRequests(next);
-      const updated = next.find((r) => r.id === item.id);
-      if (selectedRequest?.id === item.id && updated) {
-        setSelectedRequest(normalizeCharity(updated));
-      }
-      pushAudit({
-        category: 'approval',
-        title: `اعتماد جمعية خيرية جديدة: ${item.name}`,
-        detail: `تم تفعيل دخول الجمعية عبر #/Charity وإصدار رمز الاعتماد الرسمي (${updated?.accreditationCode || 'ATH-CHR-SY'}).`,
-        actor: 'مدير النظام',
-        tone: 'teal',
-      });
-      showToast(`تم قبول واعتماد "${item.name}" وتفعيل حساب الجمعية الخيرية`);
-    }
+  const applyRequestUpdate = (row: JoinRequestRow) => {
+    setJoinRequests((prev) => prev.map((r) => (r.id === row.id ? row : r)));
+    if (selectedRequest?.id === String(row.id)) setSelectedRequest(normalizeRequest(row));
   };
 
-  const handleConfirmReject = () => {
+  const handleApprove = async (item: NormalizedRequestItem) => {
+    try {
+      applyRequestUpdate(await approveJoinRequest(item.id));
+    } catch (error) {
+      showToast((error as Error).message);
+      return;
+    }
+    const isHospital = item.entityType === 'hospitals';
+    pushAudit({
+      category: 'approval',
+      title: `${isHospital ? 'اعتماد شريك طبي جديد' : 'اعتماد جمعية خيرية جديدة'}: ${item.name}`,
+      detail: isHospital
+        ? 'تم تفعيل دخول المنشأة عبر #/MedicalPartner.'
+        : 'تم تفعيل دخول الجمعية عبر #/Charity.',
+      actor: 'مدير النظام',
+      tone: 'teal',
+    });
+    showToast(
+      `تم قبول واعتماد "${item.name}" وتفعيل ${isHospital ? 'حساب الشريك الطبي' : 'حساب الجمعية الخيرية'}`,
+    );
+  };
+
+  const handleConfirmReject = async () => {
     if (!rejectTarget) return;
     const reason = rejectionReason.trim() || 'يرجى استكمال الوثائق والترخيص الرسمي.';
-    if (rejectTarget.entityType === 'hospitals') {
-      const next = updatePartnerRequestStatus(rejectTarget.id, 'rejected', reason);
-      setHospitalRequests(next);
-      const updated = next.find((r) => r.id === rejectTarget.id);
-      if (selectedRequest?.id === rejectTarget.id && updated) {
-        setSelectedRequest(normalizeHospital(updated));
-      }
-    } else {
-      const next = updateCharityRequestStatus(rejectTarget.id, 'rejected', reason);
-      setCharityRequests(next);
-      const updated = next.find((r) => r.id === rejectTarget.id);
-      if (selectedRequest?.id === rejectTarget.id && updated) {
-        setSelectedRequest(normalizeCharity(updated));
-      }
+    try {
+      applyRequestUpdate(await rejectJoinRequest(rejectTarget.id));
+    } catch (error) {
+      showToast((error as Error).message);
+      return;
     }
     pushAudit({
       category: 'alert',
@@ -977,10 +949,8 @@ export function AdminDashboardPage({
           <LanguageToggle compact />
           <button
             type="button"
-            onClick={() => {
-              setHospitalRequests(loadPartnerRequests());
-              setCharityRequests(loadCharityRequests());
-              showToast('تمت مزامنة طلبات الشركاء والجمعيات');
+            onClick={async () => {
+              if (await loadRequests()) showToast('تمت مزامنة طلبات الشركاء والجمعيات');
             }}
             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#E7EEFF] hover:bg-[#DEE8FF] text-[#003D60] text-[12px] font-bold transition-colors cursor-pointer whitespace-nowrap shrink-0"
           >
@@ -1690,6 +1660,21 @@ export function AdminDashboardPage({
               </div>
             </div>
 
+            {isRequestTab && requestsError && (
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-[#FFDAD6] text-[#93000A] px-4 py-3 text-[12.5px] font-bold">
+                <span>{requestsError}</span>
+                {needsLogin && (
+                  <button
+                    type="button"
+                    onClick={onLoginRequired}
+                    className="px-3 py-1.5 rounded-lg bg-[#93000A] text-white cursor-pointer"
+                  >
+                    تسجيل دخول الأدمن
+                  </button>
+                )}
+              </div>
+            )}
+
             {/* Sub-filter row for join requests */}
             {isRequestTab && (
               <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
@@ -1816,15 +1801,6 @@ export function AdminDashboardPage({
                                       رفض
                                     </button>
                                   </>
-                                )}
-                                {item.status === 'rejected' && (
-                                  <button
-                                    type="button"
-                                    onClick={() => handleApprove(item)}
-                                    className="px-3 py-1.5 rounded-lg bg-[#94F2F7] hover:bg-[#70E5EC] text-[#002021] text-[12px] font-bold transition-colors cursor-pointer"
-                                  >
-                                    قبول لاحقاً
-                                  </button>
                                 )}
                                 <button
                                   type="button"
@@ -2309,7 +2285,7 @@ export function AdminDashboardPage({
               )}
             </div>
             <div className="flex gap-2">
-              {selectedRequest.status !== 'approved' && (
+              {selectedRequest.status === 'pending' && (
                 <button
                   type="button"
                   onClick={() => handleApprove(selectedRequest)}
