@@ -618,7 +618,142 @@ export default function App() {
           currentUser={currentUser}
           onUpdateUser={(updated) => setCurrentUser(updated)}
           onLogout={handleLogout}
+<<<<<<< Updated upstream
           onGoToLogin={handleLogout}
+=======
+          onGoToLogin={openGeneralLogin}
+          onClose={() => setUtilityModal(null)}
+        />
+      </>
+    );
+  }
+
+  if (currentPage === 'patient-portal' && currentUser) {
+    return (
+      <>
+        <PatientPortalPage
+          currentUser={currentUser}
+          onOpenAccountModal={() => setUtilityModal('login')}
+          onUpdateUser={(updated) => setCurrentUser(updated)}
+          onOpenSupport={() => setUtilityModal('support')}
+          onBackToHome={() => {
+            setActiveNav('home');
+            setCurrentPage('donor');
+            window.scrollTo({top: 0, behavior: 'smooth'});
+          }}
+          onLogout={handleLogout}
+        />
+
+        <UtilityModal
+          modalType={utilityModal}
+          activePortal={activePortal}
+          currentUser={currentUser}
+          onUpdateUser={(updated) => setCurrentUser(updated)}
+          onLogout={handleLogout}
+          onGoToLogin={openGeneralLogin}
+          onClose={() => setUtilityModal(null)}
+        />
+      </>
+    );
+  }
+
+  if (currentPage === 'dashboard') {
+    return (
+      <>
+        <AdminDashboardPage
+          onLoginRequired={() => {
+            window.history.replaceState(null, '', window.location.pathname + window.location.search);
+            setLoginLockedRole(null);
+            setPendingTargetSection(null);
+            setCurrentPage('login');
+          }}
+          onOpenMedicalPartner={() => {
+            if (currentUser?.role === 'hospital') {
+              openMedicalPartnerPage();
+            } else {
+              promptMedicalPartnerLogin();
+            }
+          }}
+          onOpenCharityPortal={() => {
+            if (currentUser?.role === 'charity') {
+              openCharityPortalPage();
+            } else {
+              promptCharityLogin();
+            }
+          }}
+          onBackToHome={() => {
+            clearMedicalPartnerHash();
+            setActiveNav('home');
+            setCurrentPage('donor');
+            window.scrollTo({top: 0, behavior: 'smooth'});
+          }}
+          onOpenSupport={() => setUtilityModal('support')}
+        />
+
+        <UtilityModal
+          modalType={utilityModal}
+          activePortal={activePortal}
+          currentUser={currentUser}
+          onUpdateUser={(updated) => setCurrentUser(updated)}
+          onLogout={handleLogout}
+          onGoToLogin={openGeneralLogin}
+          onClose={() => setUtilityModal(null)}
+        />
+      </>
+    );
+  }
+
+  if (currentPage === 'medical-partner' && currentUser?.role === 'hospital') {
+    return (
+      <>
+        <MedicalPartnerPortalPage
+          currentUser={currentUser}
+          onOpenSupport={() => setUtilityModal('support')}
+          onBackToHome={() => {
+            clearMedicalPartnerHash();
+            setActiveNav('home');
+            setCurrentPage('donor');
+            window.scrollTo({top: 0, behavior: 'smooth'});
+          }}
+          onLogout={handleLogout}
+        />
+
+        <UtilityModal
+          modalType={utilityModal}
+          activePortal={activePortal}
+          currentUser={currentUser}
+          onUpdateUser={(updated) => setCurrentUser(updated)}
+          onLogout={handleLogout}
+          onGoToLogin={openGeneralLogin}
+          onClose={() => setUtilityModal(null)}
+        />
+      </>
+    );
+  }
+
+  if (currentPage === 'charity-portal' && currentUser?.role === 'charity') {
+    return (
+      <>
+        <CharityPortalPage
+          currentUser={currentUser}
+          onOpenSupport={() => setUtilityModal('support')}
+          onBackToHome={() => {
+            clearMedicalPartnerHash();
+            setActiveNav('home');
+            setCurrentPage('donor');
+            window.scrollTo({top: 0, behavior: 'smooth'});
+          }}
+          onLogout={handleLogout}
+        />
+
+        <UtilityModal
+          modalType={utilityModal}
+          activePortal={activePortal}
+          currentUser={currentUser}
+          onUpdateUser={(updated) => setCurrentUser(updated)}
+          onLogout={handleLogout}
+          onGoToLogin={openGeneralLogin}
+>>>>>>> Stashed changes
           onClose={() => setUtilityModal(null)}
         />
       </>
