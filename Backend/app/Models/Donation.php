@@ -17,8 +17,8 @@ class Donation extends Model
         'payment_method',
         'transaction_reference',
         'status',
-        'isanonymous'
-    ];
+        'is_anonymous',
+            ];
     protected function casts(): array
     {
         return [

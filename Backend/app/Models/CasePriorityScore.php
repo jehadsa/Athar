@@ -15,7 +15,8 @@ class CasePriorityScore extends Model
         'urgency_score',
         'social_score',
         'total_score',
-        'algorithm_version'
+        'algorithm_version',
+        'calculated_at',
     ];
 
     protected $casts = [

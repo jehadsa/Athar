@@ -76,7 +76,7 @@ class DonationController extends Controller
         PaymentGatewayService $paymentGateway,
         NotificationService $notifications
     ): JsonResponse {
-        if (! $request->user()?->hasRole('admin', 'charity_staff')) {
+        if (! $request->user()?->hasRole('admin', 'charity')) {
             return response()->json(['message' => 'Forbidden.'], 403);
         }
 
