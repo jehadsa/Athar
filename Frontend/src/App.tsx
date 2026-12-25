@@ -960,6 +960,12 @@ export default function App() {
     return (
       <>
         <AdminDashboardPage
+          onLoginRequired={() => {
+            window.history.replaceState(null, '', window.location.pathname + window.location.search);
+            setLoginLockedRole(null);
+            setPendingTargetSection(null);
+            setCurrentPage('login');
+          }}
           onOpenMedicalPartner={() => {
             if (currentUser?.role === 'hospital') {
               openMedicalPartnerPage();
