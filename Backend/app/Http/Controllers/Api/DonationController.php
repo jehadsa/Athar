@@ -3,29 +3,51 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Api\StoreDonationRequest;
 use App\Models\Donation;
 use App\Models\Donor;
 use App\Models\FinancialLedger;
 use App\Models\MedicalCase;
+use App\Models\User;
 use App\Services\NotificationService;
 use App\Services\PaymentGatewayService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 
 class DonationController extends Controller
 {
+    private function isPrivilegedDonationUser(User $user): bool
+    {
+        return $user->hasRole('admin') || $user->charities()->exists();
+    }
+
     public function index(Request $request): JsonResponse
     {
+        Gate::authorize('viewAny', Donation::class);
+
         $validated = $request->validate([
             'donor_id'        => ['nullable', 'integer'],
             'medical_case_id' => ['nullable', 'integer'],
             'per_page'        => ['nullable', 'integer', 'min:1', 'max:100'],
         ]);
 
+        $user = $request->user();
         $query = Donation::query()->latest('id');
 
-        if (array_key_exists('donor_id', $validated) && $validated['donor_id'] !== null) {
+        if (! $this->isPrivilegedDonationUser($user)) {
+            $donorId = $user->donor?->id;
+
+            if (! $donorId) {
+                return response()->json([
+                    'data'  => [],
+                    'total' => 0,
+                ]);
+            }
+
+            $query->where('donor_id', $donorId);
+        } elseif (array_key_exists('donor_id', $validated) && $validated['donor_id'] !== null) {
             $query->where('donor_id', $validated['donor_id']);
         }
 
@@ -38,17 +60,22 @@ class DonationController extends Controller
         );
     }
 
-    public function store(Request $request): JsonResponse
+    public function store(StoreDonationRequest $request): JsonResponse
     {
-        $data = $request->validate([
-            'donor_id'              => ['required', 'integer', 'exists:donors,id'],
-            'medical_case_id'       => ['required', 'integer', 'exists:medical_cases,id'],
-            'amount'                => ['required', 'numeric', 'min:1', 'max:9999999999999.99'],
-            'currency'              => ['sometimes', 'string', 'size:3'],
-            'payment_method'        => ['required', 'string', 'max:50'],
-            'transaction_reference' => ['required', 'string', 'max:100', 'unique:donations,transaction_reference'],
-            'is_anonymous'          => ['sometimes', 'boolean'],
-        ]);
+        $data = $request->validated();
+        $user = $request->user();
+
+        if (! $this->isPrivilegedDonationUser($user)) {
+            $donorId = $user->donor?->id;
+
+            if (! $donorId) {
+                return response()->json([
+                    'message' => 'No donor profile is linked to this account.',
+                ], 422);
+            }
+
+            $data['donor_id'] = $donorId;
+        }
 
         $case = MedicalCase::findOrFail($data['medical_case_id']);
 
@@ -67,18 +94,17 @@ class DonationController extends Controller
 
     public function show(Donation $donation): JsonResponse
     {
+        Gate::authorize('view', $donation);
+
         return response()->json($donation);
     }
 
     public function complete(
         Donation $donation,
-        Request $request,
         PaymentGatewayService $paymentGateway,
         NotificationService $notifications
     ): JsonResponse {
-        if (! $request->user()?->hasRole('admin', 'charity')) {
-            return response()->json(['message' => 'Forbidden.'], 403);
-        }
+          Gate::authorize('complete', $donation);
 
         return DB::transaction(function () use ($donation, $paymentGateway, $notifications) {
             $lockedDonation = Donation::whereKey($donation->id)->lockForUpdate()->first();

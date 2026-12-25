@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Notification;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 
 class NotificationController extends Controller
 {
@@ -17,10 +18,13 @@ class NotificationController extends Controller
             'per_page' => ['nullable', 'integer', 'min:1', 'max:100'],
         ]);
 
+        $user  = $request->user();
         $query = Notification::query()->latest('id');
 
-        if (array_key_exists('user_id', $validated) && $validated['user_id'] !== null) {
+        if ($user->hasRole('admin') && array_key_exists('user_id', $validated) && $validated['user_id'] !== null) {
             $query->where('user_id', $validated['user_id']);
+        } else {
+            $query->where('user_id', $user->id);
         }
 
         if (array_key_exists('is_read', $validated) && $validated['is_read'] !== null) {
@@ -34,11 +38,15 @@ class NotificationController extends Controller
 
     public function show(Notification $notification): JsonResponse
     {
+        Gate::authorize('view', $notification);
+
         return response()->json($notification);
     }
 
     public function markAsRead(Notification $notification): JsonResponse
     {
+        Gate::authorize('markAsRead', $notification);
+
         if (! $notification->is_read) {
             $notification->update([
                 'is_read' => true,
@@ -51,11 +59,9 @@ class NotificationController extends Controller
 
     public function markAllAsRead(Request $request): JsonResponse
     {
-        $data = $request->validate([
-            'user_id' => ['required', 'integer', 'exists:users,id'],
-        ]);
+        $userId = $request->user()->id;
 
-        $count = Notification::where('user_id', $data['user_id'])
+        $count = Notification::where('user_id', $userId)
             ->where('is_read', false)
             ->update([
                 'is_read' => true,

@@ -6,11 +6,14 @@ use App\Http\Controllers\Controller;
 use App\Models\AuditLog;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 
 class AuditLogController extends Controller
 {
     public function index(Request $request): JsonResponse
     {
+        Gate::authorize('viewAny', AuditLog::class);
+
         $validated = $request->validate([
             'user_id'     => ['nullable', 'integer'],
             'entity_type' => ['nullable', 'string', 'max:100'],
@@ -22,8 +25,6 @@ class AuditLogController extends Controller
         $query = AuditLog::query()
             ->with('user:id,name,email')
             ->latest('created_at');
-
-
 
         foreach (['user_id', 'entity_type', 'entity_id', 'action'] as $filter) {
             if (array_key_exists($filter, $validated) && $validated[$filter] !== null) {
@@ -38,8 +39,10 @@ class AuditLogController extends Controller
 
     public function show(AuditLog $auditLog): JsonResponse
     {
-        $auditLog->load('user:id,name,email');
-        return response()->json($auditLog);
+        Gate::authorize('view', $auditLog);
 
+        $auditLog->load('user:id,name,email');
+
+        return response()->json($auditLog);
     }
 }

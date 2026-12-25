@@ -34,6 +34,8 @@ class CharityController extends Controller
 
     public function store(StoreCharityRequest $request): JsonResponse
     {
+        Gate::authorize('create', Charity::class);
+
         return response()->json(Charity::create($request->validatedPayload()), 201);
     }
 
@@ -46,6 +48,8 @@ class CharityController extends Controller
 
     public function update(UpdateCharityRequest $request, Charity $charity): JsonResponse
     {
+        Gate::authorize('update', $charity);
+
         $charity->update($request->validatedPayload($charity));
 
         return response()->json($charity->fresh());

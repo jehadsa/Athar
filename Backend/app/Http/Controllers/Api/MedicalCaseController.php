@@ -3,14 +3,16 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-use App\Models\MedicalCase;
+use App\Http\Requests\Api\StoreMedicalCaseRequest;
+use App\Http\Requests\Api\UpdateMedicalCaseRequest;
+use App\Http\Requests\Api\UpdateMedicalCaseStatusRequest;
 use App\Models\AuditLog;
+use App\Models\MedicalCase;
 use App\Services\NotificationService;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Validation\Rule;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
 
@@ -31,24 +33,9 @@ class MedicalCaseController extends Controller
         );
     }
 
-    public function store(Request $request, NotificationService $notifications): JsonResponse
+    public function store(StoreMedicalCaseRequest $request, NotificationService $notifications): JsonResponse
     {
-        Gate::authorize('create', MedicalCase::class);
-
-        $data = $request->validate([
-            'title'               => ['required', 'string', 'max:255'],
-            'description'         => ['nullable', 'string'],
-            'diagnosis'           => ['required', 'string', 'max:255'],
-            'treatment_type'      => ['required', 'string', 'max:30'],
-            'case_category_id'    => ['required', 'integer', 'exists:case_categories,id'],
-            'patient_id'          => ['required', 'integer', 'exists:patients,id'],
-            'source_type'         => ['required', 'in:patient,charity,medical_facility'],
-            'charity_id'          => ['required_if:source_type,charity', 'nullable', 'integer', 'exists:charities,id'],
-            'medical_facility_id' => ['required', 'integer', 'exists:medical_facilities,id'],
-            'required_amount'     => ['required', 'numeric', 'min:1', 'max:99999999.99'],
-            'deadline'            => ['nullable', 'date', 'after:today'],
-        ]);
-
+        $data = $request->validated();
         $user = $request->user();
 
         $isPrivileged = $user->hasRole('admin')
@@ -73,32 +60,31 @@ class MedicalCaseController extends Controller
 
         $data['case_number'] = $caseNumber;
 
-             $case = DB::transaction(function () use ($data, $request, $notifications) {
-         $case = MedicalCase::create($data)->fresh();
+        $case = DB::transaction(function () use ($data, $request, $notifications) {
+            $case = MedicalCase::create($data)->fresh();
 
-         AuditLog::create([
-             'user_id'     => $request->user()->id,
-             'action'      => 'case_created',
-             'entity_type' => 'MedicalCase',
-             'entity_id'   => $case->id,
-             'old_values'  => null,
-             'new_values'  => $case->only([
-                 'case_number',
-                 'title',
-                 'patient_id',
-                 'source_type',
-                 'required_amount',
-                 'verification_status',
-                 'funding_status',
-             ]),
-             'ip_address'  => $request->ip(),
-         ]);
+            AuditLog::create([
+                'user_id'     => $request->user()->id,
+                'action'      => 'case_created',
+                'entity_type' => 'MedicalCase',
+                'entity_id'   => $case->id,
+                'old_values'  => null,
+                'new_values'  => $case->only([
+                    'case_number',
+                    'title',
+                    'patient_id',
+                    'source_type',
+                    'required_amount',
+                    'verification_status',
+                    'funding_status',
+                ]),
+                'ip_address'  => $request->ip(),
+            ]);
 
-         $notifications->notifyCaseCreated($case);
+            $notifications->notifyCaseCreated($case);
 
-         return $case;
-     });
-
+            return $case;
+        });
 
         return response()->json($case->load('caseCategory'), 201);
     }
@@ -110,25 +96,9 @@ class MedicalCaseController extends Controller
         return response()->json($medicalCase->load('caseCategory'));
     }
 
-    public function update(Request $request, MedicalCase $medicalCase): JsonResponse
+    public function update(UpdateMedicalCaseRequest $request, MedicalCase $medicalCase): JsonResponse
     {
-        Gate::authorize('update', $medicalCase);
-
-        $data = $request->validate([
-            'title'               => ['sometimes', 'string', 'max:255'],
-            'description'         => ['nullable', 'string'],
-            'diagnosis'           => ['nullable', 'string', 'max:255'],
-            'treatment_type'      => ['nullable', 'string', 'max:30'],
-            'case_category_id'    => ['sometimes', 'integer', 'exists:case_categories,id'],
-            'required_amount'     => ['sometimes', 'numeric', 'min:1', 'max:99999999.99'],
-            'deadline'            => ['nullable', 'date', 'after:today'],
-            'verification_status' => ['sometimes', 'in:pending,verified,rejected'],
-            'rejection_reason'    => ['nullable', 'string', 'max:500'],
-        ]);
-
-        if (array_key_exists('verification_status', $data)) {
-            Gate::authorize('changeVerificationStatus', $medicalCase);
-        }
+        $data = $request->validated();
 
         if (
             array_key_exists('required_amount', $data)
@@ -143,17 +113,13 @@ class MedicalCaseController extends Controller
 
         return response()->json($medicalCase->fresh()->load('caseCategory'));
     }
-        public function updateVerificationStatus(
-        Request $request,
+
+    public function updateVerificationStatus(
+        UpdateMedicalCaseStatusRequest $request,
         MedicalCase $medicalCase,
         NotificationService $notifications
     ): JsonResponse {
-        $data = $request->validate([
-            'status'           => ['required', 'string', Rule::in(array_keys(MedicalCase::VERIFICATION_TRANSITIONS))],
-            'rejection_reason' => ['required_if:status,rejected,needs_revision', 'nullable', 'string', 'max:1000'],
-        ]);
-
-        // صلاحيات الأدوار تتولاها طبقة Middleware / Policy الخاصة ببقية الفريق
+        $data    = $request->validated();
         $current = $medicalCase->verification_status ?? 'pending';
         $target  = $data['status'];
 
@@ -209,12 +175,11 @@ class MedicalCaseController extends Controller
         return response()->json($medicalCase->fresh());
     }
 
-    public function updateFundingStatus(Request $request, MedicalCase $medicalCase): JsonResponse
-    {
-        $data = $request->validate([
-            'status' => ['required', 'string', Rule::in(array_keys(MedicalCase::FUNDING_TRANSITIONS))],
-        ]);
-
+    public function updateFundingStatus(
+        UpdateMedicalCaseStatusRequest $request,
+        MedicalCase $medicalCase
+    ): JsonResponse {
+        $data    = $request->validated();
         $current = $medicalCase->funding_status ?? 'pending';
         $target  = $data['status'];
 
@@ -258,7 +223,6 @@ class MedicalCaseController extends Controller
 
         return response()->json($medicalCase->fresh());
     }
-
 
     public function destroy(MedicalCase $medicalCase): JsonResponse|Response
     {

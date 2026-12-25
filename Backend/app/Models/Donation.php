@@ -35,5 +35,5 @@ class Donation extends Model
     {
         return $this->belongsTo(MedicalCase::class);
     }
-   
+
 }

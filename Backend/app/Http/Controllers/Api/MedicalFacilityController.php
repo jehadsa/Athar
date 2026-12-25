@@ -25,7 +25,7 @@ class MedicalFacilityController extends Controller
         $query = MedicalFacility::query()->latest('id');
         $user = $request->user();
 
-        if (($user?->role ?? null) !== 'admin') {
+        if (! $user?->hasRole('admin')) {
             $facilityIds = DB::table('medical_facility_user')
                 ->where('user_id', $user?->id)
                 ->pluck('medical_facility_id');
@@ -42,7 +42,13 @@ class MedicalFacilityController extends Controller
 
     public function store(StoreMedicalFacilityRequest $request): JsonResponse
     {
+        Gate::authorize('create', MedicalFacility::class);
+
         $data = $request->validated();
+
+        $status = $data['verification_status'] ?? 'pending';
+        $data['verification_status'] = $status;
+        $data['is_trusted'] = $status === 'verified';
 
         return response()->json(MedicalFacility::create($data), 201);
     }
@@ -56,7 +62,19 @@ class MedicalFacilityController extends Controller
 
     public function update(UpdateMedicalFacilityRequest $request, MedicalFacility $medicalFacility): JsonResponse
     {
+        Gate::authorize('update', $medicalFacility);
+
         $data = $request->validated();
+
+        if (! $request->user()?->hasRole('admin')) {
+            unset($data['verification_status'], $data['is_trusted']);
+        } elseif (array_key_exists('verification_status', $data)) {
+            $data['is_trusted'] = match ($data['verification_status']) {
+                'verified' => true,
+                'pending', 'rejected' => false,
+                default => false,
+            };
+        }
 
         $medicalFacility->update($data);
 
@@ -71,13 +89,12 @@ class MedicalFacilityController extends Controller
             return response()->json(['message' => 'Cannot delete a medical facility that has medical cases.'], 409);
         }
 
-            if ($medicalFacility->users()->exists()) {
-              return response()->json(['message' => 'Cannot delete a medical facility that has users.'], 409);
-            }
+        if ($medicalFacility->users()->exists()) {
+            return response()->json(['message' => 'Cannot delete a medical facility that has users.'], 409);
+        }
 
         $medicalFacility->delete();
 
         return response()->noContent();
     }
 }
-    

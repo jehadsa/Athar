@@ -29,16 +29,15 @@ use Illuminate\Support\Facades\Route;
 | مسارات المصادقة العامة
 |--------------------------------------------------------------------------
 */
-Route::prefix('auth')->middleware('throttle:6,1')->group(function () {
+$registerAuthRoutes = function (): void {
     Route::post('/register', [AuthController::class, 'register']);
     Route::post('/login', [AuthController::class, 'login']);
-});
+};
+
+Route::prefix('auth')->middleware('throttle:6,1')->group($registerAuthRoutes);
 
 // توافقية مع المسارات القديمة إن كان الفرونت يستخدمها مباشرة
-Route::middleware('throttle:6,1')->group(function () {
-    Route::post('/register', [AuthController::class, 'register']);
-    Route::post('/login', [AuthController::class, 'login']);
-});
+Route::middleware('throttle:6,1')->group($registerAuthRoutes);
 
 /*
 |--------------------------------------------------------------------------
@@ -79,6 +78,10 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('roles/{role}/permissions', [RolePermissionController::class, 'attach']);
         Route::put('roles/{role}/permissions', [RolePermissionController::class, 'sync']);
         Route::delete('roles/{role}/permissions/{permission}', [RolePermissionController::class, 'detach']);
+
+        // إدارة تصنيفات الحالات الطبية (القراءة متاحة للجميع بالأسفل)
+        Route::apiResource('case-categories', CaseCategoryController::class)
+            ->only(['store', 'update', 'destroy']);
     });
 
     /*
@@ -87,8 +90,9 @@ Route::middleware('auth:sanctum')->group(function () {
     |--------------------------------------------------------------------------
     */
 
-    // تصنيفات الحالات الطبية
-    Route::apiResource('case-categories', CaseCategoryController::class);
+    // تصنيفات الحالات الطبية (قراءة فقط للمستخدمين؛ التعديل للأدمن بالأعلى)
+    Route::apiResource('case-categories', CaseCategoryController::class)
+        ->only(['index', 'show']);
 
     // المنشآت الطبية
     Route::apiResource('medical-facilities', MedicalFacilityController::class);
@@ -106,8 +110,10 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::apiResource('donors', DonorController::class);
 
     // الحالات الطبية
-    Route::patch('medical-cases/{medical_case}/verification-status', [MedicalCaseController::class, 'updateVerificationStatus']);
-    Route::patch('medical-cases/{medical_case}/funding-status', [MedicalCaseController::class, 'updateFundingStatus']);
+    Route::patch('medical-cases/{medical_case}/verification-status', [MedicalCaseController::class, 'updateVerificationStatus'])
+        ->name('medical-cases.verification-status');
+    Route::patch('medical-cases/{medical_case}/funding-status', [MedicalCaseController::class, 'updateFundingStatus'])
+        ->name('medical-cases.funding-status');
     Route::apiResource('medical-cases', MedicalCaseController::class);
 
     // تحديثات الحالة الطبية
@@ -156,4 +162,3 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::delete('/{user}', [MedicalFacilityUserController::class, 'destroy'])->name('destroy');
         });
 });
-
